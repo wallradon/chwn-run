@@ -1,0 +1,20 @@
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    port: 5173,
+    strictPort: true,
+    proxy: {
+      '/api': 'http://127.0.0.1:8787',
+    },
+  },
+  build: {
+    outDir: 'dist',
+    sourcemap: false,
+    // Leaflet + the map clustering plugin make the bundled JS slightly larger
+    // than Vite's default warning threshold (it is still ~152 kB gzipped).
+    chunkSizeWarningLimit: 600,
+  },
+});
