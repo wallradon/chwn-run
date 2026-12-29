@@ -12,7 +12,14 @@ interface TopBarProps {
 export function BrandMark({ size = 38 }: { size?: number }) {
   return (
     <span className="brand__mark" style={{ width: size, height: size }} aria-hidden="true">
-      <img src="/logo-runner.png" alt="" draggable={false} />
+      <img
+        src="/logo-runner.png"
+        alt=""
+        width={size - 8}
+        height={size - 8}
+        draggable={false}
+        style={{ width: size - 8, height: size - 8, objectFit: 'contain' }}
+      />
     </span>
   );
 }
