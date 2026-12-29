@@ -14,7 +14,7 @@ export function isValidTimeZone(value) {
 
 /**
  * Resolve an IANA time zone from the event's meeting-point coordinates.
- * Events without usable coordinates fall back to Chiang Mai time.
+ * Events without usable coordinates fall back to Asia/Bangkok time.
  */
 export function timeZoneForPoint(lat, lng) {
   if (

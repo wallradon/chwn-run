@@ -919,7 +919,7 @@ async function run() {
       distanceKm: 3,
       durationMin: 25,
       locationName: 'ลานทดสอบ cascade',
-      locationAddress: 'เชียงใหม่',
+      locationAddress: 'จังหวัดปทุมธานี',
       lat: 18.791,
       lng: 98.981,
       visibility: 'public',
@@ -963,7 +963,7 @@ async function run() {
         distanceKm: 4,
         durationMin: 30,
         locationName: 'ลานทดสอบการลบ',
-        locationAddress: 'เชียงใหม่',
+        locationAddress: 'จังหวัดปทุมธานี',
         lat: 18.793,
         lng: 98.983,
         visibility: 'public',
@@ -1069,7 +1069,9 @@ async function run() {
     await waitForPath(regular, '/');
     await regular.locator('.event-card').first().waitFor();
     assert.equal(await regular.locator('.profile-admin-link').count(), 0);
-    await regular.goto(`${baseUrl}/admin`, { waitUntil: 'networkidle', timeout: 60000 });
+    // Do not wait for map tiles/network idle here: the redirect toast lasts a
+    // few seconds and can disappear while a nationwide map is still loading.
+    await regular.goto(`${baseUrl}/admin`, { waitUntil: 'commit', timeout: 60000 });
     await waitForPath(regular, '/');
     await regular.locator('.toast').waitFor({ state: 'visible', timeout: 10000 });
     assert.match(await regular.locator('.toast').innerText(), /สำหรับผู้ดูแลระบบเท่านั้น/);

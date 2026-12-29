@@ -272,12 +272,12 @@ export function zonedInputToIso(
   return new Date(timestamp).toISOString();
 }
 
-/** Interpret a datetime-local value as Chiang Mai wall-clock time (UTC+7). */
+/** Interpret a datetime-local value as Thailand wall-clock time (UTC+7). */
 export function bangkokInputToIso(value: string): string | null {
   return zonedInputToIso(value, 'Asia/Bangkok');
 }
 
-/** Default to 06:30 the following morning in Chiang Mai. */
+/** Default to 06:30 the following morning in Thailand (Asia/Bangkok). */
 export function defaultRunStartValue(now: Date = new Date()): string {
   const parts = bangkokParts(now);
   const tomorrowMorning = new Date(Date.UTC(parts.year, parts.month, parts.day + 1, 6 - 7, 30));

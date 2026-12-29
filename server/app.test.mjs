@@ -76,7 +76,7 @@ function publicPostBody(overrides = {}) {
     distanceKm: 5,
     durationMin: 40,
     locationName: 'สวนสาธารณะหนองบวกหาด',
-    locationAddress: 'อ.เมืองเชียงใหม่',
+    locationAddress: 'อำเภอเมือง จังหวัดปทุมธานี',
     lat: 18.782242,
     lng: 98.9794442,
     visibility: 'public',
@@ -124,7 +124,7 @@ test('seeded feed hides private runs, then reveals them only to owners/participa
   assert.equal(first.pace, '6:30–7:15 นาที/กม.');
   assert.equal(first.distanceKm, 5);
   assert.equal(first.durationMin, 45);
-  assert.equal(first.location.name, 'อ่างแก้ว มหาวิทยาลัยเชียงใหม่');
+  assert.equal(first.location.name, 'อ่างแก้ว สวนสาธารณะ');
   assert.equal(first.visibility, 'public');
   assert.equal(first.isOwner, false);
   assert.equal(first.joined, false);

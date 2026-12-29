@@ -75,7 +75,7 @@ function eventBody(overrides = {}) {
     distanceKm: 5,
     durationMin: 40,
     locationName: 'ลานทดสอบกลางเมือง',
-    locationAddress: 'เชียงใหม่',
+    locationAddress: 'จังหวัดปทุมธานี',
     lat: 18.788,
     lng: 98.985,
     visibility: 'public',

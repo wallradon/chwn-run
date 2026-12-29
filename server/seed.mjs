@@ -3,7 +3,7 @@ const DAY = 24 * HOUR;
 const BANGKOK_OFFSET = 7 * HOUR;
 
 /**
- * Build a UTC ISO timestamp for a Chiang Mai wall-clock time, a number of
+ * Build a UTC ISO timestamp for a Thailand wall-clock time, a number of
  * calendar days after "now" in Asia/Bangkok (UTC+7, no daylight saving).
  */
 export function bangkokTimeAfter(now, daysAhead, hour, minute = 0) {
@@ -41,8 +41,8 @@ export function createSeedPosts(now = new Date()) {
       distanceKm: 5,
       durationMin: 45,
       location: {
-        name: 'อ่างแก้ว มหาวิทยาลัยเชียงใหม่',
-        address: 'แขวงศรีวิชัย อ.เมืองเชียงใหม่ จ.เชียงใหม่',
+        name: 'อ่างแก้ว สวนสาธารณะ',
+        address: 'แขวงศรีวิชัย อำเภอเมือง',
         lat: 18.8072871,
         lng: 98.9504459,
       },
@@ -70,7 +70,7 @@ export function createSeedPosts(now = new Date()) {
       durationMin: 90,
       location: {
         name: 'One Nimman (ลานกลาง)',
-        address: 'ถนนนิมมานเหมินท์ ซอย 1 ต.สุเทพ อ.เมืองเชียงใหม่',
+        address: 'ถนนนิมมานเหมินท์ ซอย 1 ต.สุเทพ',
         lat: 18.8001262,
         lng: 98.9680725,
       },
@@ -99,7 +99,7 @@ export function createSeedPosts(now = new Date()) {
       durationMin: 48,
       location: {
         name: 'ประตูท่าแพ',
-        address: 'ถนนท่าแพ ต.พระสิงห์ อ.เมืองเชียงใหม่ จ.เชียงใหม่',
+        address: 'ถนนท่าแพ ต.พระสิงห์',
         lat: 18.7877625,
         lng: 98.9932697,
       },
@@ -126,7 +126,7 @@ export function createSeedPosts(now = new Date()) {
       durationMin: 45,
       location: {
         name: 'สวนสาธารณะหนองบวกหาด',
-        address: 'ถนนบุณยฤทธิ์ ต.พระสิงห์ อ.เมืองเชียงใหม่ จ.เชียงใหม่',
+        address: 'ถนนบุณยฤทธิ์ ต.พระสิงห์',
         lat: 18.782242,
         lng: 98.9794442,
       },
@@ -146,13 +146,13 @@ export function createSeedPosts(now = new Date()) {
       title: 'Sunset Recovery Run 4K',
       startsAt: bangkokTimeAfter(now, 6, 17, 30),
       details:
-        'ปิดท้ายวันด้วยการวิ่งฟื้นตัวช้า ๆ รอบมหาวิทยาลัยเชียงใหม่ เริ่มที่ลานหน้าหอประชุมใหญ่ ใช้เวลาประมาณ 35 นาที ไม่เน้นความเร็ว เน้นหายใจสบายและยืดเหยียดหลังวิ่ง มาคนเดียวก็ไม่เหงา เพราะเราจะวิ่งเป็นกลุ่มเดียวกัน',
+        'ปิดท้ายวันด้วยการวิ่งฟื้นตัวช้า ๆ รอบมหาวิทยาลัย เริ่มที่ลานหน้าหอประชุมใหญ่ ใช้เวลาประมาณ 35 นาที ไม่เน้นความเร็ว เน้นหายใจสบายและยืดเหยียดหลังวิ่ง มาคนเดียวก็ไม่เหงา เพราะเราจะวิ่งเป็นกลุ่มเดียวกัน',
       pace: '7:30–8:30 นาที/กม.',
       distanceKm: 4,
       durationMin: 35,
       location: {
         name: 'ลานหน้าหอประชุมใหญ่ มช',
-        address: 'ศูนย์ประชุมมหาวิทยาลัยเชียงใหม่ ต.สุเทพ อ.เมืองเชียงใหม่',
+        address: 'ศูนย์ประชุมมหาวิทยาลัย ต.สุเทพ',
         lat: 18.7921731,
         lng: 98.9665177,
       },

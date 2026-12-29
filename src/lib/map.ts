@@ -2,7 +2,9 @@ import L from 'leaflet';
 import 'leaflet.markercluster';
 import type { Visibility } from '../types';
 
-export const CHIANG_MAI_CENTER: [number, number] = [18.797, 98.963];
+/** Country-wide default view for the map and the location picker. */
+export const DEFAULT_MAP_CENTER: [number, number] = [15.87, 100.9925];
+export const DEFAULT_MAP_ZOOM = 6;
 
 // Standard OpenStreetMap tiles work without an API key. The interface applies
 // a grayscale filter to keep the community's black-and-white visual language.
@@ -65,11 +67,11 @@ interface MapInitOptions {
 
 /** Create a Leaflet map with OpenStreetMap tiles, rendered in grayscale. */
 export function createLeafletMap(element: HTMLElement, options: MapInitOptions = {}): L.Map {
-  const { center = CHIANG_MAI_CENTER, zoom = 13, scrollWheelZoom = true, zoomControl = true } = options;
+  const { center = DEFAULT_MAP_CENTER, zoom = DEFAULT_MAP_ZOOM, scrollWheelZoom = true, zoomControl = true } = options;
   const map = L.map(element, {
     zoomControl: false,
     attributionControl: false,
-    minZoom: 10,
+    minZoom: 5,
     maxZoom: 18,
     scrollWheelZoom,
     zoomSnap: 0.25,

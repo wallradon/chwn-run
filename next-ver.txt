@@ -82,7 +82,7 @@
 - แผนที่: Leaflet + OpenStreetMap tiles และ Leaflet.markercluster
 - ตั้ง security headers (CSP, X-Frame-Options, nosniff, Referrer-Policy ฯลฯ)
 - ค่า .env ถูก ignore; .env.example เป็นตัวอย่างค่าว่าง; รหัสผ่าน/secret ไม่อยู่ใน README หรือ public API
-- หน้าตา RUN TOGETHER; มุมซ้ายบนเหลือโลโก้กับชื่อ “ชวนวิ่ง” โดยไม่มี RUN CLUB · CHIANG MAI
+- หน้าตา RUN TOGETHER; มุมซ้ายบนเหลือโลโก้กับชื่อ “ชวนวิ่ง” โดยไม่มีข้อความระบุชื่อเมืองหรือภูมิภาคเดิม
 
 10) การทดสอบและสถานะปัจจุบัน
 - npm test ผ่าน 18/18: API/JWT/สถิติ 11 + Supabase adapter 3 + admin 4 (รวม pacing/timezone/visibility/owner edit)

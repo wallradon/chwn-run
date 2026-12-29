@@ -2,7 +2,7 @@ import L from 'leaflet';
 import { useEffect, useRef } from 'react';
 import { MapPin } from 'lucide-react';
 import type { GeoFocus, GeoPoint } from '../types';
-import { CHIANG_MAI_CENTER, createLeafletMap, createRunPinIcon } from '../lib/map';
+import { DEFAULT_MAP_CENTER, createLeafletMap, createRunPinIcon } from '../lib/map';
 
 interface LocationPickerProps {
   value: GeoPoint | null;
@@ -24,7 +24,7 @@ export function LocationPicker({ value, focus, onChange }: LocationPickerProps) 
   useEffect(() => {
     const element = containerRef.current;
     if (!element) return;
-    const map = createLeafletMap(element, { center: CHIANG_MAI_CENTER, zoom: 13.25 });
+    const map = createLeafletMap(element, { center: DEFAULT_MAP_CENTER, zoom: 6 });
     mapRef.current = map;
 
     const handleMapClick = (event: L.LeafletMouseEvent) => {

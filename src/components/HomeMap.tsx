@@ -2,7 +2,8 @@ import L from 'leaflet';
 import { useCallback, useEffect, useRef } from 'react';
 import type { RunPost } from '../types';
 import {
-  CHIANG_MAI_CENTER,
+  DEFAULT_MAP_CENTER,
+  DEFAULT_MAP_ZOOM,
   createLeafletMap,
   createRunClusterGroup,
   createRunPinIcon,
@@ -32,7 +33,7 @@ export function HomeMap({ posts, activeId, fitToken, onActivate, onDismiss }: Ho
     const element = containerRef.current;
     if (!element) return;
 
-    const map = createLeafletMap(element, { center: CHIANG_MAI_CENTER, zoom: 13 });
+    const map = createLeafletMap(element, { center: DEFAULT_MAP_CENTER, zoom: DEFAULT_MAP_ZOOM });
     mapRef.current = map;
     const layer = createRunClusterGroup();
     layer.addTo(map);
@@ -97,7 +98,7 @@ export function HomeMap({ posts, activeId, fitToken, onActivate, onDismiss }: Ho
     const map = mapRef.current;
     if (!map) return;
     if (posts.length === 0) {
-      map.setView(CHIANG_MAI_CENTER, 13);
+      map.setView(DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM);
       return;
     }
     const points = posts.map((post) => L.latLng(post.location.lat, post.location.lng));
@@ -153,7 +154,7 @@ export function HomeMap({ posts, activeId, fitToken, onActivate, onDismiss }: Ho
       ref={containerRef}
       className="map-canvas"
       role="application"
-      aria-label="แผนที่กิจกรรมวิ่งในเชียงใหม่ เลือกหมุดเพื่อดูตัวอย่างกิจกรรม"
+      aria-label="แผนที่กิจกรรมวิ่ง เลือกหมุดเพื่อดูตัวอย่างกิจกรรม"
     />
   );
 }
