@@ -15,7 +15,8 @@ import { EventCard } from '../components/EventCard';
 import { HomeMap } from '../components/HomeMap';
 import { MapPreviewCard } from '../components/MapPreviewCard';
 import { listPosts } from '../lib/api';
-import type { RunPost } from '../types';
+import { usePageSeo } from '../lib/seo';
+import type { GeoPoint, RunPost } from '../types';
 
 type VisibilityFilter = 'all' | 'public' | 'private';
 
@@ -28,11 +29,15 @@ export function HomePage() {
   const location = useLocation();
   const [posts, setPosts] = useState<RunPost[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(
+    () => new URLSearchParams(window.location.search).get('q') ?? '',
+  );
   const [filter, setFilter] = useState<VisibilityFilter>('all');
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [fitToken, setFitToken] = useState(0);
   const [flash, setFlash] = useState<string | null>(null);
+  const [userLocation, setUserLocation] = useState<GeoPoint | null>(null);
+  usePageSeo({ path: '/' });
 
   useEffect(() => {
     const state = location.state as HomeLocationState | null;
@@ -62,6 +67,27 @@ export function HomePage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (!('geolocation' in navigator)) return;
+    let cancelled = false;
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        if (cancelled) return;
+        setUserLocation({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        });
+      },
+      () => {
+        // Permission denied/unavailable: keep the country-wide fallback view.
+      },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const upcomingPosts = useMemo(() => (posts ?? []).filter((post) => !post.isPast), [posts]);
 
@@ -130,9 +156,9 @@ export function HomePage() {
             RUN TOGETHER
           </span>
           <h1 id="home-heading">
-            หาคนวิ่ง
+            วิ่งด้วยกัน
             <br />
-            <span className="headline-chip">ข้างกัน</span>
+            <span className="headline-chip">มั้ย</span>
           </h1>
           <p className="home-intro__lead">
             เปิดแผนที่ เลือกจังหวะที่ใช่ แล้วออกไปวิ่งด้วยกัน{' '}
@@ -188,6 +214,7 @@ export function HomePage() {
             posts={filteredPosts}
             activeId={previewId}
             fitToken={fitToken}
+            userLocation={userLocation}
             onActivate={handleActivate}
             onDismiss={handleDismiss}
           />
@@ -304,6 +331,18 @@ export function HomePage() {
               ))}
             </div>
           )}
+
+          <section className="home-seo-copy" aria-labelledby="home-seo-heading">
+            <h2 id="home-seo-heading">ชวนวิ่ง — ชวนเพื่อนออกวิ่ง หาที่วิ่ง และหากิจกรรมวิ่งทั่วประเทศ</h2>
+            <p>
+              ชวนวิ่งคือพื้นที่สำหรับคนรักการวิ่ง ใช้แผนที่ค้นหากิจกรรมวิ่ง หาที่วิ่ง และหาคนวิ่งที่จังหวะเดียวกัน
+              ดูวันเวลา จุดนัดพบ ความเร็ว และรายชื่อผู้เข้าร่วมได้ก่อนตัดสินใจ
+            </p>
+            <p>
+              ไม่ว่าจะเริ่มวิ่งครั้งแรกหรือกำลังเตรียมซ้อม วิ่งเพื่อสุขภาพ วิ่งเทรล หรือวิ่งกลุ่ม
+              คุณสมัครและเข้าร่วมกิจกรรมวิ่งได้ฟรี หรือจะสร้างกิจกรรมชวนวิ่งของตัวเองก็ได้เช่นกัน
+            </p>
+          </section>
         </section>
       </main>
 

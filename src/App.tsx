@@ -10,6 +10,7 @@ import { ProfilePage } from './pages/ProfilePage';
 import { AdminPage } from './pages/AdminPage';
 import { TopBar } from './components/TopBar';
 import { SessionProvider } from './context/SessionContext';
+import { usePageSeo } from './lib/seo';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -20,6 +21,12 @@ function ScrollToTop() {
 }
 
 function NotFoundPage() {
+  usePageSeo({
+    title: 'ไม่พบหน้านี้ | ชวนวิ่ง',
+    description: 'ไม่พบหน้านี้ในชวนวิ่ง กลับไปหาแผนที่กิจกรรมวิ่งได้ที่หน้าแรก',
+    path: '/',
+    noindex: true,
+  });
   return (
     <div className="detail-page">
       <TopBar backToMap />

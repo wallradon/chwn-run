@@ -13,6 +13,7 @@ import { AuthShell } from '../components/AuthShell';
 import { useSession } from '../context/SessionContext';
 import { ApiError } from '../lib/api';
 import { safeNextPath } from '../lib/navigation';
+import { usePageSeo } from '../lib/seo';
 import type { FieldErrors } from '../types';
 
 export function LoginPage() {
@@ -27,6 +28,12 @@ export function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  usePageSeo({
+    title: 'เข้าสู่ระบบ | ชวนวิ่ง',
+    description: 'เข้าสู่ระบบชวนวิ่งเพื่อสร้าง เข้าร่วม และจัดการกิจกรรมวิ่งของคุณ',
+    path: '/login',
+    noindex: true,
+  });
 
   useEffect(() => {
     if (!loading && user) {

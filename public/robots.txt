@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /create
+Disallow: /profile
+Disallow: /login
+Disallow: /register
+Disallow: /posts/*/edit
+
+Sitemap: https://chwn-run.vercel.app/api/sitemap.xml

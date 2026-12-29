@@ -7,7 +7,7 @@
 ## สิ่งที่ทำได้
 
 - **หน้าแรกเป็นแผนที่** — แสดงกิจกรรมสาธารณะเป็นหมุดบนแผนที่ขาวดำ หมุดส่วนตัวจะไม่แสดงบนแผนที่รวม จะแสดงเฉพาะเจ้าของและผู้ที่เข้าร่วมแล้วเท่านั้น คลิกหมุดเพื่อดูการ์ดตัวอย่าง
-- **รองรับทุกพื้นที่** — ค่าเริ่มต้นของแผนที่แสดงภาพรวมประเทศไทย ไม่ผูกกับจังหวัดหรือภูมิภาคใด และปักหมุด/ค้นหากิจกรรมตามสถานที่จริงได้ทั่วประเทศ
+- **รองรับทุกพื้นที่และเริ่มที่ตำแหน่งของคุณ** — เมื่ออนุญาตให้ใช้ตำแหน่ง หน้าแผนที่จะเริ่มที่จุดที่ผู้ใช้อยู่พร้อมหมุดตำแหน่งปัจจุบัน; ถ้าไม่อนุญาตจะกลับไปใช้ภาพรวมประเทศไทยและจัดกรอบให้กิจกรรมทั้งหมด และปักหมุด/ค้นหากิจกรรมตามสถานที่จริงได้ทั่วประเทศ
 - **หมุดใกล้กันรวมเป็นคลัสเตอร์** — ถ้ามีหลายกิจกรรมที่เดียวกันหรือใกล้กัน จะแสดงเป็นตัวเลขจำนวนกิจกรรม คลิกเพื่อซูมและกางหมุดออก
 - **ค้นหาและกรอง** — ค้นหาจากชื่อกิจกรรม สถานที่ ความเร็ว หรือชื่อผู้ชวน และกรองเฉพาะกิจกรรมสาธารณะ/ส่วนตัวได้ (ผลลัพธ์ส่วนตัวเห็นเฉพาะเจ้าของ/ผู้เข้าร่วม)
 - **สมัครสมาชิกและเข้าสู่ระบบด้วย username + password** — ทั้งสองช่องจำเป็นต้องกรอก ระบบยืนยันตัวตนด้วย **JWT** และเก็บรหัสผ่านเป็น **salted scrypt hash** ไม่เก็บข้อความจริง
@@ -81,6 +81,17 @@ ADMIN_PASSWORD=...
 > Vercel Functions เป็น serverless: สถานะ cache/Rate limit ในหน่วยความจำอาจมีหลายอินสแตนซ์และหายเมื่อ cold start — ข้อมูลถาวรอยู่ที่ Supabase อยู่แล้ว เหมาะกับคอมมูนิตี้อีกเล็ก ๆ; ถ้ามีผู้เขียนพร้อมกันมากควรย้าย API ไปเป็นเซิร์ฟเวอร์ Node long-running เช่น Render/Railway/VPS
 >
 > ถ้า API ยังไม่ถูก deploy หรือ path หลังบ้านถูก rewrite ผิด หน้าเว็บจะแสดงข้อความแจ้งแทน `[object Object]` และค่า secret ทั้งหมดต้องอยู่ใน Environment Variables เท่านั้น ไม่มี `.env` ใน Git
+
+## SEO และ Open Graph
+
+- **Open Graph:** `og:title` เป็น **ชวนวิ่ง**, `og:site_name` เป็น ชวนวิ่ง, `og:type` เป็น website, `og:locale` เป็น `th_TH` และมี `og:url`, `og:description`, `og:image` ครบ; ใช้การ์ด Twitter แบบ `summary_large_image`
+- **ชื่อเว็บ/คำค้น:** `<title>` เป็น `ชวนวิ่ง | หาคนวิ่ง หาที่วิ่ง กิจกรรมวิ่งทั่วประเทศ`, meta description และ keywords ครอบคลุมคำว่า วิ่ง, ชวนวิ่ง, หาที่วิ่ง, กิจกรรมวิ่ง, หาคนวิ่ง, ชวนเพื่อนวิ่ง, แผนที่วิ่ง และสถานที่วิ่ง
+- **ภาพแชร์:** [public/og-image.png](public/og-image.png) ขนาด 1200×630 มีชื่อ ชวนวิ่ง และข้อความ “วิ่งด้วยกันมั้ย”
+- **Structured data:** JSON-LD `WebSite` พร้อม `SearchAction` (เปิด `/?q=คำค้น` แล้วช่องค้นหาจะถูกเติมให้) และ JSON-LD `Event` สำหรับหน้ากิจกรรมสาธารณะ
+- **ต่อหน้า:** แต่ละ route อัปเดต title, description, canonical, OG/Twitter description และ robots; หน้ากิจกรรมส่วนตัว ฟอร์ม และหน้า admin ถูกตั้งเป็น `noindex`
+- **Sitemap:** `GET /api/sitemap.xml` สร้างรายการหน้าแรกและหน้ากิจกรรมสาธารณะจากข้อมูลปัจจุบัน (ไม่รวมกิจกรรมส่วนตัว) — ตั้ง `SITE_URL` ใน environment หากใช้โดเมนอื่น (ค่าตั้งต้นคือ `https://chwn-run.vercel.app`)
+- **Robots:** [public/robots.txt](public/robots.txt) อนุญาตหน้าแรก/หน้ากิจกรรม และชี้ไปที่ sitemap; หน้าที่เป็นฟอร์มหรือ admin ถูกกันออกจากการ index
+- ค่า canonical และ OG URL ในหน้าเว็บใช้โดเมน production `https://chwn-run.vercel.app`; ถ้ามีโดเมนใหม่ ให้แก้ `SITE_URL` ใน [src/lib/seo.ts](src/lib/seo.ts), [index.html](index.html), [public/robots.txt](public/robots.txt) และ environment `SITE_URL` สำหรับ sitemap
 
 ## บัญชีผู้ใช้และ JWT
 
@@ -284,6 +295,7 @@ npm start
 | `JWT_EXPIRES_IN` | `7d` | อายุโทเคน JWT |
 | `ADMIN_USERNAME` | ว่าง | username ของ admin bootstrap; ถ้าเว้นว่างทั้งคู่จะไม่มี admin เริ่มต้น |
 | `ADMIN_PASSWORD` | ว่าง | รหัสผ่าน admin bootstrap — ต้องยาว 8–128 ตัวอักษรและตรงกับบัญชีเดิมถ้ามีอยู่แล้ว |
+| `SITE_URL` | `https://chwn-run.vercel.app` | public origin ที่ใช้สร้าง URL ใน `/api/sitemap.xml` (ค่า canonical/OG ฝั่ง client ใช้ค่าที่กำหนดใน `src/lib/seo.ts`) |
 | `PORT` | `8787` | พอร์ตของเว็บเซิร์ฟเวอร์ |
 | `HOST` | `127.0.0.1` | ที่อยู่ที่ให้เซิร์ฟเวอร์ฟัง ใช้ `0.0.0.0` เมื่อให้อุปกรณ์อื่นในเครือข่ายเดียวกันเข้าได้ |
 | `RUN_DATA_FILE` | `data/db.json` | ไฟล์เก็บข้อมูลเมื่อใช้โหมด local JSON |
@@ -315,7 +327,7 @@ npm start
 ```powershell
 npm test          # 18 กรณี: API/JWT/สถิติ 11 + Supabase adapter 3 + admin 4 (รวม 2 กรณี v1.0 ใหม่)
 npm run build     # ตรวจ TypeScript และ build หน้าเว็บ
-npm run test:e2e  # ทดสอบเว็บจริงด้วย Chrome/Edge 27 ขั้นตอน (รวมแก้กิจกรรม/ซ่อนส่วนตัว/pace อัตโนมัติ)
+npm run test:e2e  # ทดสอบเว็บจริงด้วย Chrome/Edge 28 ขั้นตอน (รวมตำแหน่งผู้ใช้/SEO/แก้กิจกรรม/ซ่อนส่วนตัว)
 npm run db:check  # ตรวจการเชื่อมต่อ Supabase จากค่าใน .env
 npm run db:push   # สร้าง/อัปเดตตารางจาก supabase/schema.sql ผ่าน pooler
 npm run db:migrate # อัปเกรดข้อมูลจาก run_club_state แบบเดิม (ใช้ครั้งเดียว)
@@ -323,7 +335,7 @@ npm run db:migrate # อัปเกรดข้อมูลจาก run_club_s
 
 ต้องรัน `npm run build` ก่อนหนึ่งครั้ง แล้วจึงรัน `npm run test:e2e` — สคริปต์จะสตาร์ทเซิร์ฟเวอร์ทดสอบด้วยโหมด JSON และข้อมูลชุดใหม่ให้เอง ไม่แตะข้อมูลจริงใน Supabase หรือ `data/db.json` ต้องมี Chrome หรือ Edge (หรือตั้ง `CHROME_PATH`) ผลลัพธ์และภาพหน้าจออยู่ใน `test-results/e2e/`
 
-E2E ครอบคลุม: แผนที่/ค้นหา/คลัสเตอร์, หน้า login/register, ฟอร์มบังคับ username/password, การเก็บ JWT และคงเซสชันหลังรีโหลด, การสมัคร/เข้าสู่ระบบ/ออกจากระบบ, สถิติการวิ่งทั้ง 5 รูปแบบ pace, โซนหัวใจ 1–5, รายละเอียด, วันเกิดไม่บังคับ, การปฏิเสธค่าผิด, สิทธิ์เจ้าของกิจกรรม, รหัสส่วนตัวที่ระบบสุ่มและปุ่มคัดลอก, เลย์เอาต์มือถือ, **private feed ซ่อนจากผู้เยี่ยมชมและแสดงหลังเข้าร่วม, เจ้าของแก้กิจกรรม, pace อัตโนมัติจากเวลา/ระยะทาง, โซนเวลา Asia/Bangkok, admin login ไป `/admin`, แก้ username/รหัสผ่าน/สถิติผู้ใช้, แก้กิจกรรม, เพิ่ม/ลบผู้เข้าร่วม, ลบผู้ใช้แล้ว cascade, admin คนสุดท้าย/ตัวเองถูกป้องกัน, ผู้ใช้ทั่วไปถูกปฏิเสธ, และ admin บนมือถือ**
+E2E ครอบคลุม: แผนที่/ค้นหา/คลัสเตอร์, **แผนที่เริ่มต้นที่ตำแหน่งผู้ใช้เมื่อได้รับอนุญาต**, **title/OG/JSON-LD/canonical บนหน้าแรกและหน้ารายละเอียด**, หน้า login/register, ฟอร์มบังคับ username/password, การเก็บ JWT และคงเซสชันหลังรีโหลด, การสมัคร/เข้าสู่ระบบ/ออกจากระบบ, สถิติการวิ่งทั้ง 5 รูปแบบ pace, โซนหัวใจ 1–5, รายละเอียด, วันเกิดไม่บังคับ, การปฏิเสธค่าผิด, สิทธิ์เจ้าของกิจกรรม, รหัสส่วนตัวที่ระบบสุ่มและปุ่มคัดลอก, เลย์เอาต์มือถือ, **private feed ซ่อนจากผู้เยี่ยมชมและแสดงหลังเข้าร่วม, เจ้าของแก้กิจกรรม, pace อัตโนมัติจากเวลา/ระยะทาง, โซนเวลา Asia/Bangkok, admin login ไป `/admin`, แก้ username/รหัสผ่าน/สถิติผู้ใช้, แก้กิจกรรม, เพิ่ม/ลบผู้เข้าร่วม, ลบผู้ใช้แล้ว cascade, admin คนสุดท้าย/ตัวเองถูกป้องกัน, ผู้ใช้ทั่วไปถูกปฏิเสธ, และ admin บนมือถือ**
 
 E2E จะสตาร์ทเซิร์ฟเวอร์ทดสอบด้วย `ADMIN_USERNAME=admin.e2e` และ `ADMIN_PASSWORD` สำหรับเทสต์เท่านั้น (ไม่ใช้ค่าจริงใน `.env`)
 
@@ -347,7 +359,7 @@ E2E จะสตาร์ทเซิร์ฟเวอร์ทดสอบด�
 src/
   components/       AuthShell, แผนที่/หมุด, การ์ดกิจกรรม, JoinPanel, AdminUserEditor, AdminRunEditor, RunningStatsFields, ฯลฯ
   context/          SessionContext — JWT session และข้อมูลผู้ใช้
-  lib/              API client, navigation, format, timezone/pace, แผนที่
+  lib/              API client, navigation, format, timezone/pace, seo, แผนที่
   pages/            HomePage, DetailPage, CreatePage, LoginPage, RegisterPage, ProfilePage, AdminPage
   App.tsx, main.tsx, styles.css
 server/
@@ -369,11 +381,15 @@ api/
 supabase/
   schema.sql        ตาราง users, running_stats, runs, run_participants + RLS
 scripts/
-  e2e.mjs           ทดสอบเว็บด้วย Chrome/Edge 27 ขั้นตอน
+  e2e.mjs           ทดสอบเว็บด้วย Chrome/Edge 28 ขั้นตอน
   check-supabase.mjs ตรวจการเชื่อมต่อ Supabase
   apply-schema.mjs  สร้างตารางผ่าน Postgres pooler
   migrate-state-to-tables.mjs ย้ายข้อมูลจาก run_club_state เดิมไปตารางแยก
 vercel.json         ตั้ง build/static + rewrites /api/* ไป api/index.mjs และ SPA fallback
+public/
+  og-image.png      ภาพ Open Graph 1200×630 (title “ชวนวิ่ง”)
+  robots.txt        อนุญาตหน้าแรก/กิจกรรม + ชี้ Sitemap
+  favicon.svg
 data/
   db.json           ข้อมูล local fallback (ไม่ track)
 docs/               ภาพหน้าจอ README

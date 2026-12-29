@@ -24,6 +24,7 @@ import {
   zonedInputToIso,
 } from '../lib/format';
 import { paceFromDurationAndDistance } from '../lib/pace';
+import { usePageSeo } from '../lib/seo';
 import { displayTimeZone, timeZoneForPoint } from '../lib/timezone';
 import type {
   CreatePostInput,
@@ -123,6 +124,14 @@ export function CreatePage({ editPostId }: { editPostId?: string } = {}) {
   const [geoMessage, setGeoMessage] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState<string | null>(null);
+  usePageSeo({
+    title: isEdit ? 'แก้ไขกิจกรรมวิ่ง | ชวนวิ่ง' : 'สร้างกิจกรรมชวนวิ่ง | ชวนวิ่ง',
+    description: isEdit
+      ? 'แก้ไขรายละเอียดกิจกรรมวิ่ง วันเวลา จุดนัดพบ และจังหวะการวิ่งในชวนวิ่ง'
+      : 'สร้างกิจกรรมชวนวิ่งฟรี เลือกวันเวลา สถานที่นัดพบ และจังหวะการวิ่ง แล้วชวนเพื่อนออกวิ่งด้วยกัน',
+    path: isEdit && editPostId ? `/posts/${encodeURIComponent(editPostId)}/edit` : '/create',
+    noindex: true,
+  });
 
   useEffect(() => {
     if (!sessionLoading && !user) {

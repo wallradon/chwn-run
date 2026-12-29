@@ -22,6 +22,7 @@ import {
   formatMemberSince,
   getInitials,
 } from '../lib/format';
+import { usePageSeo } from '../lib/seo';
 import type { FieldErrors, PaceKey, RunningPaces, RunningProfileInput, User } from '../types';
 
 const PACE_FIELDS: { key: PaceKey; english: string; thai: string; placeholder: string }[] = [
@@ -100,6 +101,12 @@ export function ProfilePage() {
   const [saved, setSaved] = useState(false);
   const savedTimer = useRef<number | null>(null);
   const loggingOut = useRef(false);
+  usePageSeo({
+    title: 'สถิติการวิ่งของฉัน | ชวนวิ่ง',
+    description: 'บันทึกเป้าหมายความเร็ว โซนหัวใจ และข้อมูลการวิ่งของคุณในชวนวิ่ง',
+    path: '/profile',
+    noindex: true,
+  });
 
   useEffect(() => {
     if (!loading && !user && !loggingOut.current) {

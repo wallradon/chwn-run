@@ -12,6 +12,7 @@ import { AuthShell } from '../components/AuthShell';
 import { useSession } from '../context/SessionContext';
 import { ApiError } from '../lib/api';
 import { safeNextPath } from '../lib/navigation';
+import { usePageSeo } from '../lib/seo';
 import type { FieldErrors } from '../types';
 
 const USERNAME_PATTERN = /^[\p{L}\p{N}._-]{3,24}$/u;
@@ -43,6 +44,12 @@ export function RegisterPage() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  usePageSeo({
+    title: 'สมัครสมาชิก | ชวนวิ่ง',
+    description: 'สมัครสมาชิกชวนวิ่งฟรี บันทึกสถิติการวิ่ง สร้างกิจกรรมชวนวิ่ง และเข้าร่วมกิจกรรมวิ่งทั่วประเทศ',
+    path: '/register',
+    noindex: true,
+  });
 
   useEffect(() => {
     if (!loading && user) navigate(destination, { replace: true });

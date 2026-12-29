@@ -253,7 +253,23 @@ async function run() {
     await home.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 60000 });
     await home.locator('.event-card').first().waitFor();
     await home.waitForTimeout(1200);
-    assert.match(await home.locator('h1').innerText(), /หาคนวิ่ง[\s\S]*ข้างกัน/);
+    assert.equal((await home.locator('h1').innerText()).replace(/\s+/g, ' ').trim(), 'วิ่งด้วยกัน มั้ย');
+    assert.equal(await home.title(), 'ชวนวิ่ง | หาคนวิ่ง หาที่วิ่ง กิจกรรมวิ่งทั่วประเทศ');
+    assert.equal(await home.locator('meta[property="og:title"]').getAttribute('content'), 'ชวนวิ่ง');
+    assert.match(
+      (await home.locator('meta[property="og:description"]').getAttribute('content')) ?? '',
+      /หาที่วิ่ง/,
+    );
+    assert.equal(await home.locator('meta[name="twitter:card"]').getAttribute('content'), 'summary_large_image');
+    assert.equal(
+      await home.locator('meta[property="og:image"]').getAttribute('content'),
+      'https://chwn-run.vercel.app/og-image.png',
+    );
+    assert.equal(
+      await home.locator('link[rel="canonical"]').getAttribute('href'),
+      'https://chwn-run.vercel.app/',
+    );
+    assert.match(await home.locator('.home-seo-copy').innerText(), /หาที่วิ่ง/);
     assert.equal(await home.locator('.event-card').count(), 4);
     assert.equal(await home.locator('.run-pin').count(), 4);
     assert.equal(await home.locator('.run-pin--private').count(), 0);
@@ -310,6 +326,33 @@ async function run() {
   await homeCtx.close();
 
   // -------------------------------------------------------------------------
+  // Geolocation: the initial home map should center on the user's position
+  // -------------------------------------------------------------------------
+  const geoHomeCtx = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    locale: 'th-TH',
+    timezoneId: 'Asia/Bangkok',
+    geolocation: { latitude: 13.7563, longitude: 100.5018 },
+    permissions: ['geolocation'],
+  });
+  const geoHome = await openPage(geoHomeCtx);
+  await step('หน้าแผนที่เริ่มต้นที่ตำแหน่งของผู้ใช้และแสดงหมุดตำแหน่งปัจจุบัน', async () => {
+    await geoHome.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 60000 });
+    await geoHome.locator('.event-card').first().waitFor();
+    await geoHome.locator('.user-location-pulse').waitFor({ state: 'visible', timeout: 10000 });
+    await geoHome.waitForTimeout(900);
+    const mapBox = await geoHome.locator('.map-canvas').boundingBox();
+    const dotBox = await geoHome.locator('.user-location-pulse').boundingBox();
+    assert.ok(mapBox && dotBox, 'ต้องเห็นทั้งแผนที่และหมุดตำแหน่งผู้ใช้');
+    const dx = Math.abs(dotBox.x + dotBox.width / 2 - (mapBox.x + mapBox.width / 2));
+    const dy = Math.abs(dotBox.y + dotBox.height / 2 - (mapBox.y + mapBox.height / 2));
+    assert.ok(dx < 24 && dy < 24, `แผนที่ต้องตั้งกึ่งกลางที่ตำแหน่งผู้ใช้ (dx=${dx}, dy=${dy})`);
+    await expectNoHorizontalOverflow(geoHome);
+    await geoHome.screenshot({ path: path.join(artifactsDir, '03b-user-location.png') });
+  });
+  await geoHomeCtx.close();
+
+  // -------------------------------------------------------------------------
   // Public event: login prompt → register → JWT session → join / leave
   // -------------------------------------------------------------------------
   const runnerCtx = await desktopContext();
@@ -320,6 +363,13 @@ async function run() {
     await runner.goto(`${baseUrl}${publicPath}`, { waitUntil: 'networkidle', timeout: 60000 });
     await runner.waitForTimeout(700);
     assert.equal(await runner.locator('.detail-top h1').innerText(), 'ชวนวิ่งอ่างแก้ว มช');
+    assert.match(await runner.title(), /ชวนวิ่งอ่างแก้ว มช.*ชวนวิ่ง/);
+    assert.equal(await runner.locator('script[data-seo="page"]').count(), 1);
+    assert.match(await runner.locator('script[data-seo="page"]').innerText(), /"@type":"Event"/);
+    assert.equal(
+      await runner.locator('link[rel="canonical"]').getAttribute('href'),
+      'https://chwn-run.vercel.app/posts/ang-kaew-morning',
+    );
     assert.deepEqual(await runner.locator('.fact-card__top').allInnerTexts(), [
       'วันและเวลา',
       'ความเร็วที่ใช้',

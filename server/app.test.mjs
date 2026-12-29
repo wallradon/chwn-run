@@ -143,6 +143,15 @@ test('seeded feed hides private runs, then reveals them only to owners/participa
   assert.equal(direct.payload.post.title, 'Private Long Run สายนิมมาน');
   assert.equal('joinCode' in direct.payload.post, false);
 
+  const sitemap = await anonymous.request('GET', '/api/sitemap.xml');
+  assert.equal(sitemap.status, 200);
+  assert.match(sitemap.headers.get('content-type'), /application\/xml/);
+  assert.match(sitemap.payload, /<loc>https:\/\/chwn-run\.vercel\.app\/<\/loc>/);
+  for (const publicPost of payload.posts) {
+    assert.ok(sitemap.payload.includes(`/posts/${publicPost.id}`), 'sitemap includes every public event');
+  }
+  assert.equal(sitemap.payload.includes('nimman-long-run'), false, 'sitemap excludes private events');
+
   const member = client();
   await register(member, 'member.run');
   const beforeJoin = await member.request('GET', '/api/posts');

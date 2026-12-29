@@ -1,6 +1,6 @@
 import L from 'leaflet';
 import { useCallback, useEffect, useRef } from 'react';
-import type { RunPost } from '../types';
+import type { GeoPoint, RunPost } from '../types';
 import {
   DEFAULT_MAP_CENTER,
   DEFAULT_MAP_ZOOM,
@@ -13,15 +13,29 @@ interface HomeMapProps {
   posts: RunPost[];
   activeId: string | null;
   fitToken: number;
+  userLocation: GeoPoint | null;
   onActivate: (id: string) => void;
   onDismiss: () => void;
 }
 
-export function HomeMap({ posts, activeId, fitToken, onActivate, onDismiss }: HomeMapProps) {
+const USER_LOCATION_ZOOM = 13;
+
+export function HomeMap({
+  posts,
+  activeId,
+  fitToken,
+  userLocation,
+  onActivate,
+  onDismiss,
+}: HomeMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.MarkerClusterGroup | null>(null);
   const markersRef = useRef<Map<string, L.Marker>>(new Map());
+  const userMarkerRef = useRef<L.Marker | null>(null);
+  const lastUserLocationRef = useRef('');
+  const userLocationRef = useRef<GeoPoint | null>(userLocation);
+  userLocationRef.current = userLocation;
   const initialFitDoneRef = useRef(false);
   const lastFitTokenRef = useRef(fitToken);
   const onActivateRef = useRef(onActivate);
@@ -48,6 +62,9 @@ export function HomeMap({ posts, activeId, fitToken, onActivate, onDismiss }: Ho
       observer.disconnect();
       map.off('click', handleMapClick);
       layer.clearLayers();
+      userMarkerRef.current?.remove();
+      userMarkerRef.current = null;
+      lastUserLocationRef.current = '';
       map.stop();
       map.remove();
       mapRef.current = null;
@@ -94,6 +111,32 @@ export function HomeMap({ posts, activeId, fitToken, onActivate, onDismiss }: Ho
     }
   }, [posts, activeId]);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (!userLocation) {
+      userMarkerRef.current?.remove();
+      userMarkerRef.current = null;
+      return;
+    }
+    if (!userMarkerRef.current) {
+      const icon = L.divIcon({
+        className: 'user-location-shell',
+        html: '<span class="user-location-pulse" aria-hidden="true"></span>',
+        iconSize: [22, 22],
+        iconAnchor: [11, 11],
+      });
+      userMarkerRef.current = L.marker([userLocation.lat, userLocation.lng], {
+        icon,
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: 3000,
+      }).addTo(map);
+    } else {
+      userMarkerRef.current.setLatLng([userLocation.lat, userLocation.lng]);
+    }
+  }, [userLocation]);
+
   const fitAll = useCallback(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -115,14 +158,33 @@ export function HomeMap({ posts, activeId, fitToken, onActivate, onDismiss }: Ho
   }, [posts]);
 
   useEffect(() => {
-    if (initialFitDoneRef.current || posts.length === 0) return;
+    if (initialFitDoneRef.current) return;
+    if (userLocation) {
+      initialFitDoneRef.current = true;
+      mapRef.current?.setView([userLocation.lat, userLocation.lng], USER_LOCATION_ZOOM);
+      return;
+    }
+    if (posts.length === 0) return;
     initialFitDoneRef.current = true;
     const frame = requestAnimationFrame(() => {
       mapRef.current?.invalidateSize({ animate: false });
-      fitAll();
+      // Geolocation can resolve in the same frame as the initial posts load.
+      // Once a user location exists, it owns the initial view.
+      if (!userLocationRef.current) fitAll();
     });
     return () => cancelAnimationFrame(frame);
-  }, [posts, fitAll]);
+  }, [posts, fitAll, userLocation]);
+
+  useEffect(() => {
+    if (!userLocation) return;
+    const key = `${userLocation.lat},${userLocation.lng}`;
+    if (lastUserLocationRef.current === key) return;
+    lastUserLocationRef.current = key;
+    const map = mapRef.current;
+    if (!map) return;
+    initialFitDoneRef.current = true;
+    map.setView([userLocation.lat, userLocation.lng], USER_LOCATION_ZOOM);
+  }, [userLocation]);
 
   useEffect(() => {
     if (lastFitTokenRef.current === fitToken) return;

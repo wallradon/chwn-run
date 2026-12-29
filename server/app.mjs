@@ -262,6 +262,38 @@ export async function createApp({
     res.json({ ok: true, service: 'chuan-wing', auth: 'jwt' });
   });
 
+  app.get('/api/sitemap.xml', (req, res, next) => {
+    try {
+      const site = (process.env.SITE_URL || 'https://chwn-run.vercel.app').replace(/\/+$/, '');
+      const escapeXml = (value) =>
+        String(value)
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+          .replaceAll("'", '&apos;');
+      const urls = [
+        `  <url><loc>${escapeXml(`${site}/`)}</loc><changefreq>daily</changefreq><priority>1.0</priority></url>`,
+        ...store
+          .readAll()
+          .posts.filter((post) => post.visibility === 'public')
+          .map((post) => {
+            const loc = escapeXml(`${site}/posts/${encodeURIComponent(post.id)}`);
+            const lastmod = escapeXml(post.createdAt);
+            return `  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`;
+          }),
+      ];
+      res
+        .type('application/xml')
+        .set('Cache-Control', 'public, max-age=3600, s-maxage=3600')
+        .send(
+          `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`,
+        );
+    } catch (error) {
+      next(error);
+    }
+  });
+
   // ------------------------------------------------------------------------
   // Accounts: username + password, JWT bearer token
   // ------------------------------------------------------------------------

@@ -37,6 +37,7 @@ import {
   googleMapsPlaceUrl,
 } from '../lib/format';
 import { displayTimeZone } from '../lib/timezone';
+import { SITE_DESCRIPTION, SITE_IMAGE_URL, SITE_URL, usePageSeo } from '../lib/seo';
 import type { RunPost } from '../types';
 
 interface DetailLocationState {
@@ -61,6 +62,47 @@ export function DetailPage({ postId }: { postId: string }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const eventJsonLd =
+    post && post.visibility === 'public'
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'Event',
+          name: post.title,
+          description: post.details,
+          startDate: post.startsAt,
+          eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+          isAccessibleForFree: true,
+          image: [SITE_IMAGE_URL],
+          url: `${SITE_URL}/posts/${encodeURIComponent(post.id)}`,
+          location: {
+            '@type': 'Place',
+            name: post.location.name,
+            address: post.location.address || 'ประเทศไทย',
+            geo: {
+              '@type': 'GeoCoordinates',
+              latitude: post.location.lat,
+              longitude: post.location.lng,
+            },
+          },
+          organizer: {
+            '@type': 'Person',
+            name: post.hostName,
+          },
+        }
+      : null;
+  const seoDescription = post
+    ? `${post.title} • ${formatDateLong(post.startsAt, post.timeZone)} ${formatTime(post.startsAt, post.timeZone)} • ${post.location.name} — ${post.details}`
+        .replace(/\s+/g, ' ')
+        .slice(0, 160)
+    : SITE_DESCRIPTION;
+  usePageSeo({
+    title: post ? `${post.title} — กิจกรรมวิ่ง | ชวนวิ่ง` : 'กิจกรรมวิ่ง | ชวนวิ่ง',
+    description: seoDescription,
+    path: `/posts/${encodeURIComponent(postId)}`,
+    noindex: Boolean(loadError) || post?.visibility === 'private',
+    jsonLd: eventJsonLd,
+  });
 
   const load = useCallback(
     async (showSpinner = true) => {

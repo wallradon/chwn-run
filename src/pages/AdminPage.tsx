@@ -35,6 +35,7 @@ import {
   formatTime,
   getInitials,
 } from '../lib/format';
+import { usePageSeo } from '../lib/seo';
 import type { AdminRun, AdminSummary, AdminUser } from '../types';
 
 type AdminTab = 'users' | 'runs';
@@ -60,6 +61,12 @@ export function AdminPage() {
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  usePageSeo({
+    title: 'แผง کنترلผู้ดูแล | ชวนวิ่ง',
+    description: 'จัดการผู้ใช้ กิจกรรมวิ่ง และผู้เข้าร่วมในชวนวิ่ง',
+    path: '/admin',
+    noindex: true,
+  });
 
   const loadAll = useCallback(async () => {
     setLoadingData(true);
