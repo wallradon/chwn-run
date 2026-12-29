@@ -43,6 +43,7 @@ import type { RunPost } from '../types';
 interface DetailLocationState {
   justCreated?: boolean;
   justUpdated?: boolean;
+  justJoined?: boolean;
 }
 
 interface LoadFailure {
@@ -59,6 +60,7 @@ export function DetailPage({ postId }: { postId: string }) {
   const [loadError, setLoadError] = useState<LoadFailure | null>(null);
   const [showCreated, setShowCreated] = useState(Boolean(routeState?.justCreated));
   const [showUpdated, setShowUpdated] = useState(Boolean(routeState?.justUpdated));
+  const [showJoined, setShowJoined] = useState(Boolean(routeState?.justJoined));
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -130,10 +132,10 @@ export function DetailPage({ postId }: { postId: string }) {
   }, [load]);
 
   useEffect(() => {
-    if (routeState?.justCreated || routeState?.justUpdated) {
+    if (routeState?.justCreated || routeState?.justUpdated || routeState?.justJoined) {
       navigate(location.pathname, { replace: true, state: null });
     }
-  }, [routeState?.justCreated, routeState?.justUpdated, navigate, location.pathname]);
+  }, [routeState?.justCreated, routeState?.justUpdated, routeState?.justJoined, navigate, location.pathname]);
 
   useEffect(() => {
     if (!showCreated) return;
@@ -146,6 +148,12 @@ export function DetailPage({ postId }: { postId: string }) {
     const timer = window.setTimeout(() => setShowUpdated(false), 6500);
     return () => window.clearTimeout(timer);
   }, [showUpdated]);
+
+  useEffect(() => {
+    if (!showJoined) return;
+    const timer = window.setTimeout(() => setShowJoined(false), 6500);
+    return () => window.clearTimeout(timer);
+  }, [showJoined]);
 
   const refreshPost = useCallback(() => {
     getPost(postId)
@@ -243,6 +251,12 @@ export function DetailPage({ postId }: { postId: string }) {
               <div className="flash" role="status">
                 <CheckCircle2 size={18} aria-hidden="true" />
                 บันทึกการแก้ไขกิจกรรมแล้ว — ข้อมูลล่าสุดแสดงอยู่ในหน้านี้
+              </div>
+            )}
+            {showJoined && (
+              <div className="flash" role="status">
+                <CheckCircle2 size={18} aria-hidden="true" />
+                เข้าร่วมกิจกรรมแล้ว — เจอกันที่จุดนัดพบนะ
               </div>
             )}
 

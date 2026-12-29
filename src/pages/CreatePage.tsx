@@ -391,7 +391,7 @@ export function CreatePage({ editPostId }: { editPostId?: string } = {}) {
       ) {
         // The server derives the same pace from these two values.
       } else {
-        nextErrors.pace = 'กรุณาระบุความเร็วที่ใช้ หรือระบุทั้งระยะทางและระยะเวลาเพื่อคำนวณให้อัตโนมัติ';
+        nextErrors.pace = 'กรุณาระบุความเร็วที่ใช้ หรือกรอกทั้งระยะทางและระยะเวลาเพื่อคำนวณความเร็วให้';
       }
     }
 
@@ -474,7 +474,7 @@ export function CreatePage({ editPostId }: { editPostId?: string } = {}) {
             <LoaderCircle className="spin" size={24} aria-hidden="true" />
             <span>
               {sessionLoading
-                ? 'กำลังตรวจสอบเซสชัน…'
+                ? 'กำลังตรวจสอบบัญชี…'
                 : 'กำลังพาไปหน้าเข้าสู่ระบบก่อนชวนวิ่ง…'}
             </span>
           </div>
@@ -662,7 +662,7 @@ export function CreatePage({ editPostId }: { editPostId?: string } = {}) {
                     <p className="field-hint" id="run-pace-hint">
                       {autoPacePreview ? (
                         <>
-                          ไม่กรอกความเร็วก็ได้ — ระบบจะคำนวณจากเวลาและระยะทางให้ ≈{' '}
+                          ไม่ต้องคิดเอง — เราคำนวณความเร็วจากเวลาและระยะทางให้ ≈{' '}
                           <strong>{autoPacePreview}</strong> เมื่อบันทึก
                         </>
                       ) : (
@@ -863,7 +863,7 @@ export function CreatePage({ editPostId }: { editPostId?: string } = {}) {
                     )}
                   </div>
                   <p className="field-hint" id="geo-search-hint" aria-live="polite">
-                    {geoMessage ?? 'เลือกผลลัพธ์เพื่อปักหมุดและกรอกชื่อสถานที่ให้อัตโนมัติ'}
+                    {geoMessage ?? 'เลือกผลลัพธ์เพื่อปักหมุดและเติมชื่อสถานที่ให้'}
                   </p>
                 </div>
 
@@ -976,11 +976,11 @@ export function CreatePage({ editPostId }: { editPostId?: string } = {}) {
                     <LockKeyhole size={18} />
                   </span>
                   <div>
-                    <strong>{isEdit ? 'รหัสเข้าร่วมสำหรับกิจกรรมส่วนตัว' : 'สุ่มรหัสเข้าร่วมให้อัตโนมัติ'}</strong>
+                    <strong>{isEdit ? 'รหัสสำหรับชวนเพื่อน' : 'มีรหัสสำหรับชวนเพื่อน'}</strong>
                     <p>
                       {isEdit
-                        ? 'ระบบจะคงรหัสเดิมไว้ หรือสร้างรหัสใหม่ให้ถ้ากิจกรรมนี้ยังไม่มีรหัส'
-                        : 'หลังเผยแพร่ ระบบจะแสดงรหัสให้คุณคัดลอกส่งให้เพื่อนที่อยากมาร่วม'}
+                        ? 'รหัสเดิมยังใช้ได้ หรือถ้ายังไม่มี เราจะออกให้ใหม่ตอนบันทึก'
+                        : 'หลังเผยแพร่ คุณจะได้รหัสไว้ส่งให้เพื่อนที่อยากมาร่วม'}
                     </p>
                   </div>
                 </div>
@@ -1001,7 +1001,7 @@ export function CreatePage({ editPostId }: { editPostId?: string } = {}) {
                   </span>
                   <span className="mini-tag mini-tag--dark">โปรไฟล์</span>
                 </div>
-                <p className="field-hint">ระบบใช้ username ของคุณเป็นชื่อผู้ชวนโดยอัตโนมัติ</p>
+                <p className="field-hint">ชื่อผู้ชวนคือ username ของคุณ — ไม่ต้องพิมพ์ซ้ำ</p>
               </div>
 
               <div className="create-note">

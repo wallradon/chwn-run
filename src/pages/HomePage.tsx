@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Check,
   CircleAlert,
+  KeyRound,
   Maximize2,
   Plus,
   RefreshCw,
@@ -14,7 +15,10 @@ import { TopBar } from '../components/TopBar';
 import { EventCard } from '../components/EventCard';
 import { HomeMap } from '../components/HomeMap';
 import { MapPreviewCard } from '../components/MapPreviewCard';
+import { JoinByCodeDialog } from '../components/JoinByCodeDialog';
+import { useSession } from '../context/SessionContext';
 import { listPosts } from '../lib/api';
+import { PENDING_JOIN_CODE_KEY } from '../lib/joinCode';
 import { usePageSeo } from '../lib/seo';
 import type { GeoPoint, RunPost } from '../types';
 
@@ -27,6 +31,7 @@ interface HomeLocationState {
 export function HomePage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user } = useSession();
   const [posts, setPosts] = useState<RunPost[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [query, setQuery] = useState(
@@ -37,6 +42,10 @@ export function HomePage() {
   const [fitToken, setFitToken] = useState(0);
   const [flash, setFlash] = useState<string | null>(null);
   const [userLocation, setUserLocation] = useState<GeoPoint | null>(null);
+  const [joinCodeDialog, setJoinCodeDialog] = useState<{
+    initialCode?: string;
+    autoSubmit?: boolean;
+  } | null>(null);
   usePageSeo({ path: '/' });
 
   useEffect(() => {
@@ -88,6 +97,18 @@ export function HomePage() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!user || joinCodeDialog) return;
+    let pendingCode = '';
+    try {
+      pendingCode = window.sessionStorage.getItem(PENDING_JOIN_CODE_KEY) ?? '';
+      if (pendingCode) window.sessionStorage.removeItem(PENDING_JOIN_CODE_KEY);
+    } catch {
+      // Storage can be unavailable; the visitor can still enter the code after login.
+    }
+    if (pendingCode) setJoinCodeDialog({ initialCode: pendingCode, autoSubmit: true });
+  }, [user, joinCodeDialog]);
 
   const upcomingPosts = useMemo(() => (posts ?? []).filter((post) => !post.isPast), [posts]);
 
@@ -207,6 +228,15 @@ export function HomePage() {
               </button>
             ))}
           </div>
+          <button
+            type="button"
+            className="home-join-code-button"
+            onClick={() => setJoinCodeDialog({})}
+            aria-haspopup="dialog"
+          >
+            <KeyRound size={15} aria-hidden="true" />
+            มีรหัสชวนเพื่อน? เข้าร่วมห้องส่วนตัว
+          </button>
         </section>
 
         <section className="map-panel" aria-label="แผนที่กิจกรรมวิ่ง">
@@ -351,6 +381,13 @@ export function HomePage() {
           <Check size={16} strokeWidth={2.6} aria-hidden="true" />
           <span>{flash}</span>
         </div>
+      )}
+      {joinCodeDialog && (
+        <JoinByCodeDialog
+          initialCode={joinCodeDialog.initialCode}
+          autoSubmit={joinCodeDialog.autoSubmit}
+          onClose={() => setJoinCodeDialog(null)}
+        />
       )}
     </div>
   );

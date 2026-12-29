@@ -66,10 +66,10 @@ function errorText(value: unknown): string {
 
 function fallbackErrorMessage(status: number): string {
   if (status === 404) {
-    return 'ไม่พบ API หลังบ้าน (404) — กรุณาตรวจสอบว่าได้ deploy เซิร์ฟเวอร์ API แล้วหรือยัง';
+    return 'ไม่พบข้อมูลที่ต้องการ กรุณาลองใหม่อีกครั้ง';
   }
   if (status >= 500) {
-    return `เซิร์ฟเวอร์หลังบ้านขัดข้อง (${status}) กรุณาลองใหม่อีกครั้ง`;
+    return 'ยังโหลดข้อมูลไม่ได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง';
   }
   return 'ทำรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
 }
@@ -97,7 +97,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
       },
     });
   } catch {
-    throw new ApiError('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาตรวจสอบว่าเว็บยังทำงานอยู่แล้วลองใหม่');
+    throw new ApiError('เชื่อมต่อไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
   }
 
   if (response.status === 204) return undefined as T;
@@ -212,6 +212,14 @@ export async function joinPost(id: string, input: { code?: string }): Promise<Ru
   const data = await request<{ post: RunPost }>(`/api/posts/${encodeURIComponent(id)}/join`, {
     method: 'POST',
     body: JSON.stringify(input),
+  });
+  return data.post;
+}
+
+export async function joinPostByCode(code: string): Promise<RunPost> {
+  const data = await request<{ post: RunPost }>('/api/posts/join-by-code', {
+    method: 'POST',
+    body: JSON.stringify({ code }),
   });
   return data.post;
 }

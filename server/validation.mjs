@@ -383,7 +383,7 @@ export function validateCreatePost(body, now = new Date(), { allowPast = false }
     if (autoPace && !errors.distanceKm && !errors.durationMin) {
       pace = autoPace;
     } else {
-      errors.pace = 'กรุณาระบุความเร็วที่ใช้ หรือระบุทั้งระยะทางและระยะเวลาเพื่อคำนวณให้อัตโนมัติ';
+      errors.pace = 'กรุณาระบุความเร็วที่ใช้ หรือกรอกทั้งระยะทางและระยะเวลาเพื่อคำนวณความเร็วให้';
     }
   }
 

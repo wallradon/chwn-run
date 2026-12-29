@@ -77,7 +77,7 @@ export function LoginPage() {
       <AuthShell mode="login">
         <div className="register-loading" role="status">
           <LoaderCircle className="spin" size={24} aria-hidden="true" />
-          <span>{loading ? 'กำลังตรวจสอบเซสชัน…' : 'กำลังพาไปหน้าถัดไป…'}</span>
+          <span>{loading ? 'กำลังตรวจสอบบัญชี…' : 'กำลังพาไปหน้าถัดไป…'}</span>
         </div>
       </AuthShell>
     );

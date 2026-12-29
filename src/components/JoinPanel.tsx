@@ -65,7 +65,7 @@ function OwnerJoinCode({ code }: { code: string }) {
           <LockKeyhole size={14} aria-hidden="true" />
           รหัสเข้าร่วม
         </span>
-        <span className="mini-tag">สุ่มให้อัตโนมัติ</span>
+        <span className="mini-tag">สำหรับชวนเพื่อน</span>
       </div>
       <div className="owner-code__row">
         <code className="owner-code__value" aria-label={`รหัสเข้าร่วม ${displayCode}`}>
@@ -81,7 +81,7 @@ function OwnerJoinCode({ code }: { code: string }) {
           {copied ? 'คัดลอกแล้ว' : 'คัดลอก'}
         </button>
       </div>
-      <p className="owner-code__hint">ส่งรหัสนี้ให้เพื่อนที่จะมาร่วม — พวกเขาจะกรอกตอนกดเข้าร่วมกิจกรรม</p>
+      <p className="owner-code__hint">ส่งรหัสนี้ให้เพื่อนที่อยากมาร่วม — กรอกได้ที่หน้าแรกหรือหน้ารายละเอียดกิจกรรม</p>
     </div>
   );
 }
@@ -218,7 +218,7 @@ export function JoinPanel({ post, onPostChange, onRefresh }: JoinPanelProps) {
               <h3>คุณเป็นผู้ชวนกิจกรรมนี้</h3>
               <p>
                 {isPrivate
-                  ? 'ระบบสุ่มรหัสเข้าร่วมให้แล้ว — คัดลอกส่งให้เพื่อนที่อยากมาร่วมได้เลย'
+                  ? 'มีรหัสสำหรับชวนเพื่อนแล้ว — คัดลอกส่งให้เพื่อนที่อยากมาร่วมได้เลย'
                   : 'เพื่อน ๆ กดเข้าร่วมได้เลย ไม่ต้องใช้รหัส'}
               </p>
             </div>
@@ -277,7 +277,7 @@ export function JoinPanel({ post, onPostChange, onRefresh }: JoinPanelProps) {
             <LoaderCircle className="spin" size={20} />
           </span>
           <div>
-            <h3>กำลังตรวจสอบเซสชัน…</h3>
+            <h3>กำลังตรวจสอบบัญชี…</h3>
             <p>อีกสักครู่เพื่อเตรียมฟอร์มเข้าร่วมกิจกรรม</p>
           </div>
         </div>

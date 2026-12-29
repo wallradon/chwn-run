@@ -619,6 +619,64 @@ test('run owner edits own event details, while other users cannot; visibility ch
   assert.ok(invalid.payload.fields.title);
 });
 
+test('private rooms can be joined with only an invite code, idempotently, without exposing them to non-members', async (t) => {
+  const { client } = await boot(t);
+  const host = client();
+  const joiner = client();
+  const noisy = client();
+  const anonymous = client();
+  await register(host, 'host.private');
+  await register(joiner, 'joiner.private');
+  await register(noisy, 'noisy.private');
+
+  const created = await host.request(
+    'POST',
+    '/api/posts',
+    publicPostBody({ visibility: 'private', title: 'Code only room' }),
+  );
+  assert.equal(created.status, 201);
+  const { id, joinCode: code } = created.payload.post;
+  assert.match(code, /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/);
+
+  assert.equal((await anonymous.request('POST', '/api/posts/join-by-code', { code })).status, 401);
+  const invalid = await joiner.request('POST', '/api/posts/join-by-code', { code: 'x' });
+  assert.equal(invalid.status, 400);
+  assert.ok(invalid.payload.fields.code);
+  const wrong = await joiner.request('POST', '/api/posts/join-by-code', { code: 'NOPE99' });
+  assert.equal(wrong.status, 403);
+  assert.equal(wrong.payload.code, 'INVALID_JOIN_CODE');
+  assert.ok(wrong.payload.fields.code);
+  const before = await joiner.request('GET', '/api/posts');
+  assert.equal(before.payload.posts.some((post) => post.id === id), false);
+
+  const formatted = `${code.slice(0, 4).toLowerCase()}-${code.slice(4).toLowerCase()}`;
+  const joined = await joiner.request('POST', '/api/posts/join-by-code', { code: formatted });
+  assert.equal(joined.status, 200, JSON.stringify(joined.payload));
+  assert.equal(joined.payload.post.id, id);
+  assert.equal(joined.payload.post.joined, true);
+  assert.equal(joined.payload.post.participantCount, 2);
+  assert.equal('joinCode' in joined.payload.post, false);
+  assert.deepEqual(
+    joined.payload.post.participants.map((participant) => participant.name),
+    ['host.private', 'joiner.private'],
+  );
+
+  const again = await joiner.request('POST', '/api/posts/join-by-code', { code });
+  assert.equal(again.status, 200);
+  assert.equal(again.payload.post.participantCount, 2, 'joining by code is idempotent');
+  const memberFeed = await joiner.request('GET', '/api/posts');
+  assert.ok(memberFeed.payload.posts.some((post) => post.id === id));
+  assert.equal(JSON.stringify(memberFeed.payload).includes(code), false);
+  const anonFeed = await anonymous.request('GET', '/api/posts');
+  assert.equal(anonFeed.payload.posts.some((post) => post.id === id), false);
+
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const failed = await noisy.request('POST', '/api/posts/join-by-code', { code: `BAD${attempt}XY` });
+    assert.equal(failed.status, 403);
+  }
+  assert.equal((await noisy.request('POST', '/api/posts/join-by-code', { code })).status, 429);
+});
+
 test('malformed JSON is rejected cleanly and unknown API routes stay JSON 404s', async (t) => {
   const { client } = await boot(t);
   const api = client();

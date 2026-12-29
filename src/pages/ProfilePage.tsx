@@ -205,7 +205,7 @@ export function ProfilePage() {
         <div className="profile-shell">
           <div className="register-loading profile-loading" role="status">
             <LoaderCircle className="spin" size={24} aria-hidden="true" />
-            <span>{loading ? 'กำลังตรวจสอบเซสชัน…' : 'กำลังพาไปหน้าเข้าสู่ระบบ…'}</span>
+            <span>{loading ? 'กำลังตรวจสอบบัญชี…' : 'กำลังพาไปหน้าเข้าสู่ระบบ…'}</span>
           </div>
         </div>
       </div>

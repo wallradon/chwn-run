@@ -413,7 +413,7 @@ export function AdminRunEditor({ run, users, onClose, onSaved, onRunUpdated }: A
                     }}
                   >
                     <RefreshCw size={14} aria-hidden="true" />
-                    สุ่มรหัสใหม่
+                    สร้างรหัสใหม่
                   </button>
                 </div>
                 {errors.joinCode ? (
@@ -421,8 +421,8 @@ export function AdminRunEditor({ run, users, onClose, onSaved, onRunUpdated }: A
                 ) : (
                   <p className="field-hint">
                     {regenerate
-                      ? 'ระบบจะสุ่มรหัสใหม่ให้เมื่อกดบันทึก'
-                      : 'แก้ไขรหัสเดิมได้ หรือกด “สุ่มรหัสใหม่” เพื่อสร้างรหัสใหม่'}
+                      ? 'จะมีรหัสใหม่ให้เมื่อกดบันทึก'
+                      : 'แก้ไขรหัสเดิมได้ หรือกด “สร้างรหัสใหม่” เพื่อเปลี่ยนรหัส'}
                   </p>
                 )}
               </div>
@@ -476,7 +476,7 @@ export function AdminRunEditor({ run, users, onClose, onSaved, onRunUpdated }: A
                   <p className="field-error"><CircleAlert size={13} aria-hidden="true" />{errors.hostName}</p>
                 ) : (
                   <p className="field-hint">
-                    {ownerId ? 'ใช้ username ของเจ้าของอัตโนมัติ' : 'แก้ไขได้เฉพาะกิจกรรมที่ไม่มีเจ้าของ'}
+                    {ownerId ? 'ใช้ username ของเจ้าของ' : 'แก้ไขได้เฉพาะกิจกรรมที่ไม่มีเจ้าของ'}
                   </p>
                 )}
               </div>

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Gauge, LockKeyhole, MapPin, UserRound } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { TopBar } from './TopBar';
 
 interface AuthShellProps {
@@ -41,60 +41,19 @@ export function AuthShell({ mode, children }: AuthShellProps) {
               : 'กลับมาดูสถิติการวิ่ง จัดการกิจกรรมของคุณ และออกไปวิ่งด้วยกันต่อ'}
           </p>
 
-          {isRegister ? (
-            <ul className="register-benefits">
-              <li>
-                <span className="register-benefits__icon" aria-hidden="true">
-                  <UserRound size={19} />
+          <ul className="auth-slogans" aria-label="สโลแกนชวนวิ่ง">
+            {LOGIN_SLOGANS.map((slogan, index) => (
+              <li
+                className={`auth-slogan${index === 0 ? ' auth-slogan--dark' : ''}`}
+                key={slogan}
+              >
+                <span className="auth-slogan__index" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
                 </span>
-                <div>
-                  <strong>บัญชีของคุณเอง</strong>
-                  <p>username ใช้เป็นชื่อผู้ชวนและชื่อผู้เข้าร่วมกิจกรรมโดยไม่ต้องกรอกซ้ำ</p>
-                </div>
+                <p>{slogan}</p>
               </li>
-              <li>
-                <span className="register-benefits__icon" aria-hidden="true">
-                  <Gauge size={19} />
-                </span>
-                <div>
-                  <strong>สถิติการวิ่งครบในที่เดียว</strong>
-                  <p>ความเร็วแต่ละรูปแบบการวิ่ง โซนหัวใจ 1–5 และบันทึกประสบการณ์การวิ่งของคุณ</p>
-                </div>
-              </li>
-              <li>
-                <span className="register-benefits__icon" aria-hidden="true">
-                  <LockKeyhole size={19} />
-                </span>
-                <div>
-                  <strong>ยืนยันตัวตนด้วย JWT</strong>
-                  <p>รหัสผ่านถูกแฮชก่อนบันทึก และเซสชันเข้าสู่ระบบใช้โทเคน JWT</p>
-                </div>
-              </li>
-              <li>
-                <span className="register-benefits__icon" aria-hidden="true">
-                  <MapPin size={19} />
-                </span>
-                <div>
-                  <strong>กิจกรรมส่วนตัวมีรหัสสุ่มให้</strong>
-                  <p>สร้างกิจกรรมส่วนตัวได้โดยระบบสุ่มรหัสให้และแสดงเฉพาะเจ้าของ</p>
-                </div>
-              </li>
-            </ul>
-          ) : (
-            <ul className="auth-slogans" aria-label="สโลแกนชวนวิ่ง">
-              {LOGIN_SLOGANS.map((slogan, index) => (
-                <li
-                  className={`auth-slogan${index === 0 ? ' auth-slogan--dark' : ''}`}
-                  key={slogan}
-                >
-                  <span className="auth-slogan__index" aria-hidden="true">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <p>{slogan}</p>
-                </li>
-              ))}
-            </ul>
-          )}
+            ))}
+          </ul>
         </section>
 
         <section className="register-card">{children}</section>

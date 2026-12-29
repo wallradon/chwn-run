@@ -8,6 +8,7 @@ import { createSeedPosts } from './seed.mjs';
 import {
   generateJoinCode,
   hashPassword,
+  normalizeJoinCode,
   verifyJoinCode,
   verifyPassword,
 } from './security.mjs';
@@ -593,7 +594,7 @@ export async function createApp({
         }
         const willHaveRealOwner = Boolean(selectedOwner || (!value.ownerIdProvided && currentOwner));
         if (value.hostNameProvided && willHaveRealOwner) {
-          throw new ApiError(400, 'ชื่อผู้ชวนของกิจกรรมที่มีเจ้าของจะใช้ username ของเจ้าของอัตโนมัติ', {
+          throw new ApiError(400, 'ชื่อผู้ชวนของกิจกรรมที่มีเจ้าของจะใช้ username ของเจ้าของ', {
             fields: { hostName: 'ไม่สามารถแก้ชื่อผู้ชวนของกิจกรรมที่มีเจ้าของได้' },
           });
         }
@@ -866,6 +867,71 @@ export async function createApp({
     }
   });
 
+  app.post('/api/posts/join-by-code', async (req, res, next) => {
+    const attemptKey = `${req.authUser?.id ?? req.ip}:join-by-code`;
+    try {
+      const user = requireUser(req);
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      const code = normalizeJoinCode(body.code);
+      if (!/^[A-Z0-9]{4,12}$/.test(code)) {
+        throw new ApiError(400, 'กรุณากรอกรหัส 4–12 ตัวอักษรหรือตัวเลข', {
+          fields: { code: 'กรุณากรอกรหัส 4–12 ตัวอักษรหรือตัวเลข' },
+        });
+      }
+      const attempt = failedCodeAttempts.get(attemptKey);
+      if (attempt && attempt.resetAt > Date.now() && attempt.count >= MAX_CODE_ATTEMPTS) {
+        throw new ApiError(429, 'ลองรหัสผิดหลายครั้งเกินไป กรุณารอประมาณ 10 นาทีแล้วลองใหม่');
+      }
+
+      const state = store.readAll();
+      const matches = state.posts.filter(
+        (post) =>
+          post.visibility === 'private' &&
+          typeof post.joinCode === 'string' &&
+          verifyJoinCode(code, post.joinCode),
+      );
+      const match = matches.find((post) => !isPast(post)) ?? matches[0];
+      if (!match) {
+        const previous = failedCodeAttempts.get(attemptKey);
+        const current =
+          previous && previous.resetAt > Date.now()
+            ? previous
+            : { count: 0, resetAt: Date.now() + CODE_ATTEMPT_WINDOW };
+        current.count += 1;
+        failedCodeAttempts.set(attemptKey, current);
+        throw new ApiError(403, 'ไม่พบกิจกรรมส่วนตัวจากรหัสนี้ กรุณาตรวจสอบรหัสอีกครั้ง', {
+          code: 'INVALID_JOIN_CODE',
+          fields: { code: 'รหัสเข้าร่วมไม่ถูกต้อง ลองตรวจสอบอีกครั้งหรือถามผู้ชวน' },
+        });
+      }
+      if (isPast(match)) throw new ApiError(409, 'กิจกรรมนี้จบไปแล้ว');
+
+      const updated = await store.mutate((draft) => {
+        const post = draft.posts.find((item) => item.id === match.id);
+        if (!post) throw new ApiError(404, 'ไม่พบกิจกรรมนี้');
+        if (isPast(post)) throw new ApiError(409, 'กิจกรรมนี้จบไปแล้ว');
+        if (post.participants.some((participant) => participant.id === user.id)) {
+          return post;
+        }
+        const currentUser = draft.users?.[user.id];
+        if (!currentUser) {
+          throw new ApiError(401, 'กรุณาเข้าสู่ระบบก่อนใช้งาน', { code: 'AUTH_REQUIRED' });
+        }
+        post.participants.push({
+          id: currentUser.id,
+          name: currentUser.username,
+          joinedAt: new Date().toISOString(),
+          isHost: false,
+        });
+        return post;
+      });
+      failedCodeAttempts.delete(attemptKey);
+      res.json({ post: toPublicPost(updated, user.id) });
+    } catch (error) {
+      next(error);
+    }
+  });
+
   app.post('/api/posts/:id/join', async (req, res, next) => {
     const postId = req.params.id;
     const attemptKey = `${req.authUser?.id ?? req.ip}:${postId}`;
@@ -968,7 +1034,7 @@ export async function createApp({
   });
 
   app.use('/api', (req, res) => {
-    res.status(404).json({ error: 'ไม่พบ API ที่เรียก' });
+    res.status(404).json({ error: 'ไม่พบข้อมูลที่เรียก' });
   });
 
   // ------------------------------------------------------------------------
@@ -1012,7 +1078,7 @@ export async function createApp({
       return res.status(413).json({ error: 'ข้อมูลที่ส่งมามีขนาดใหญ่เกินไป' });
     }
     console.error(error);
-    return res.status(500).json({ error: 'เซิร์ฟเวอร์ขัดข้อง กรุณาลองใหม่อีกครั้ง' });
+    return res.status(500).json({ error: 'ยังโหลดข้อมูลไม่ได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง' });
   });
 
   return { app, store };

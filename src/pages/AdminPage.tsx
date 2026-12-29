@@ -203,7 +203,7 @@ export function AdminPage() {
         <div className="admin-shell">
           <div className="register-loading profile-loading" role="status">
             <LoaderCircle className="spin" size={24} aria-hidden="true" />
-            <span>{loading ? 'กำลังตรวจสอบเซสชัน…' : 'กำลังตรวจสอบสิทธิ์ผู้ดูแลระบบ…'}</span>
+            <span>{loading ? 'กำลังตรวจสอบบัญชี…' : 'กำลังตรวจสอบสิทธิ์ผู้ดูแลระบบ…'}</span>
           </div>
         </div>
       </div>
@@ -229,7 +229,7 @@ export function AdminPage() {
               ADMIN CONSOLE
             </span>
             <h1>แผงควบคุมผู้ดูแล</h1>
-            <p>แก้ไขและลบข้อมูลได้ทุกส่วนในระบบ — ผู้ใช้ กิจกรรม และรายชื่อผู้เข้าร่วม</p>
+            <p>แก้ไขและลบข้อมูลได้ทุกส่วนของเว็บ — ผู้ใช้ กิจกรรม และรายชื่อผู้เข้าร่วม</p>
           </div>
           <button
             type="button"
@@ -266,7 +266,7 @@ export function AdminPage() {
           </div>
         )}
 
-        <section className="admin-stats" aria-label="สรุปภาพรวมระบบ">
+        <section className="admin-stats" aria-label="สรุปภาพรวมเว็บ">
           {stats.map((item) => {
             const Icon = item.icon;
             return (
@@ -340,7 +340,7 @@ export function AdminPage() {
             filteredUsers.length === 0 ? (
               <div className="admin-empty">
                 <UserRound size={24} aria-hidden="true" />
-                <h3>{users.length === 0 ? 'ยังไม่มีผู้ใช้ในระบบ' : 'ไม่พบผู้ใช้ที่ตรงกับคำค้นหา'}</h3>
+                <h3>{users.length === 0 ? 'ยังไม่มีผู้ใช้' : 'ไม่พบผู้ใช้ที่ตรงกับคำค้นหา'}</h3>
                 <p>{users.length === 0 ? 'เมื่อมีการสมัครสมาชิก ผู้ใช้จะแสดงที่นี่' : 'ลองค้นหาด้วยคำอื่น'}</p>
               </div>
             ) : (
@@ -433,7 +433,7 @@ export function AdminPage() {
           ) : filteredRuns.length === 0 ? (
             <div className="admin-empty">
               <MapPin size={24} aria-hidden="true" />
-              <h3>{runs.length === 0 ? 'ยังไม่มีกิจกรรมในระบบ' : 'ไม่พบกิจกรรมที่ตรงกับคำค้นหา'}</h3>
+              <h3>{runs.length === 0 ? 'ยังไม่มีกิจกรรม' : 'ไม่พบกิจกรรมที่ตรงกับคำค้นหา'}</h3>
               <p>{runs.length === 0 ? 'เมื่อมีคนชวนวิ่ง กิจกรรมจะแสดงที่นี่' : 'ลองค้นหาด้วยคำอื่น'}</p>
             </div>
           ) : (

@@ -462,7 +462,73 @@ async function run() {
     assert.match(await runner.locator('.join-as').innerText(), /mali\.run/);
     assert.equal(await runner.locator('#join-name').count(), 0);
   });
+
+  await step('มีรหัสชวนเพื่อน? กรอกจากหน้าแรกเพื่อเข้าห้องส่วนตัวได้ รหัสผิดไม่พาเข้า รหัสถูกพาเข้าห้องทันที', async () => {
+    await runner.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 60000 });
+    await runner.locator('.event-card').first().waitFor();
+    assert.equal(await runner.locator('.event-card', { hasText: 'Private Long Run' }).count(), 0);
+
+    await runner.locator('.home-join-code-button').click();
+    await runner.locator('.join-code-dialog').waitFor({ state: 'visible' });
+    assert.equal(await runner.locator('#home-join-code').evaluate((el) => el === document.activeElement), true);
+    await runner.locator('#home-join-code').fill('NOPE1');
+    await runner.getByRole('button', { name: 'เข้าร่วมห้องส่วนตัว', exact: true }).click();
+    await runner.locator('#home-join-code-error').waitFor({ state: 'visible', timeout: 10000 });
+    assert.match(await runner.locator('#home-join-code-error').innerText(), /รหัสเข้าร่วมไม่ถูกต้อง/);
+    assert.equal(await runner.locator('.join-code-dialog').count(), 1);
+    await runner.screenshot({ path: path.join(artifactsDir, '03c-home-join-code.png') });
+
+    await runner.locator('#home-join-code').fill('chrun-70');
+    await runner.getByRole('button', { name: 'เข้าร่วมห้องส่วนตัว', exact: true }).click();
+    await waitForPath(runner, '/posts/nimman-long-run');
+    await runner.locator('.join-state h3').waitFor({ state: 'visible', timeout: 10000 });
+    assert.equal(await runner.locator('.join-state h3').innerText(), 'คุณเข้าร่วมแล้ว');
+    assert.equal(await runner.locator('.join-card__count strong').innerText(), '4');
+    assert.match(await runner.locator('.flash').innerText(), /เข้าร่วมกิจกรรมแล้ว/);
+
+    await runner.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 60000 });
+    await runner.locator('.event-card').first().waitFor();
+    await runner.waitForTimeout(800);
+    assert.equal(await runner.locator('.event-card').count(), 5);
+    assert.equal(await runner.locator('.event-card', { hasText: 'Private Long Run' }).count(), 1);
+    assert.equal(await runner.locator('.run-pin--private').count(), 1);
+
+    await runner.locator('.event-card', { hasText: 'Private Long Run' }).click();
+    await waitForPath(runner, '/posts/nimman-long-run');
+    await runner.locator('.join-state h3').waitFor({ state: 'visible', timeout: 10000 });
+    await runner.getByRole('button', { name: 'ออกจากกิจกรรม', exact: true }).click();
+    await runner.locator('.confirm-strip').getByRole('button', { name: 'ออกจากกิจกรรม', exact: true }).click();
+    await runner.locator('.join-form').waitFor({ state: 'visible', timeout: 10000 });
+    assert.equal(await runner.locator('.join-card__count strong').innerText(), '3');
+  });
   await runnerCtx.close();
+
+  // -------------------------------------------------------------------------
+  // Anonymous visitors can enter a code, sign in, then the room opens itself
+  // -------------------------------------------------------------------------
+  const codeRedirectCtx = await desktopContext();
+  const codeRedirect = await openPage(codeRedirectCtx);
+  await step('ผู้เยี่ยมชมกรอกรหัสก่อนเข้าสู่ระบบ: ส่งรหัสต่อผ่านหน้า login แล้วพาเข้าห้องส่วนตัวทันที', async () => {
+    await codeRedirect.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 60000 });
+    await codeRedirect.locator('.event-card').first().waitFor();
+    await codeRedirect.locator('.home-join-code-button').click();
+    await codeRedirect.locator('#home-join-code').fill('chrun70');
+    await codeRedirect.getByRole('button', { name: 'เข้าสู่ระบบแล้วเข้าร่วม', exact: true }).click();
+    await waitForPath(codeRedirect, '/login', '/');
+    await codeRedirect.locator('#login-username').waitFor({ state: 'visible' });
+    await submitLogin(codeRedirect, 'mali.run', 'StrongPass1');
+    await codeRedirect.waitForURL((url) => url.pathname === '/posts/nimman-long-run', { timeout: 20000 });
+    await codeRedirect.locator('.join-state h3').waitFor({ state: 'visible', timeout: 10000 });
+    assert.equal(await codeRedirect.locator('.join-state h3').innerText(), 'คุณเข้าร่วมแล้ว');
+    assert.equal(await codeRedirect.locator('.join-card__count strong').innerText(), '4');
+    assert.match(await codeRedirect.locator('.flash').innerText(), /เข้าร่วมกิจกรรมแล้ว/);
+    await expectLoggedIn(codeRedirect, 'mali.run');
+    await codeRedirect.getByRole('button', { name: 'ออกจากกิจกรรม', exact: true }).click();
+    await codeRedirect.locator('.confirm-strip').getByRole('button', { name: 'ออกจากกิจกรรม', exact: true }).click();
+    await codeRedirect.locator('.join-form').waitFor({ state: 'visible', timeout: 10000 });
+    assert.equal(await codeRedirect.locator('.join-card__count strong').innerText(), '3');
+  });
+  await codeRedirectCtx.close();
 
   // -------------------------------------------------------------------------
   // Mobile account: private event with generated code + running stats profile
@@ -640,11 +706,14 @@ async function run() {
       'ไม่ต้องเก่ง ไม่ต้องพร้อม แค่ชวนกันออกไปวิ่ง',
     ]);
     assert.equal((await host.locator('.auth-slogans').innerText()).includes('JWT'), false);
+    assert.equal(/JWT|แฮช|เซสชัน|API|เซิร์ฟเวอร์|ฐานข้อมูล/.test(await host.locator('body').innerText()), false);
     await host.screenshot({ path: path.join(artifactsDir, '12b-login-desktop.png') });
     await host.locator('.auth-switch').getByRole('link', { name: 'สมัครสมาชิก' }).click();
     await waitForPath(host, '/register', '/create');
-    assert.equal(await host.locator('.register-benefits li').count(), 4);
-    assert.equal(await host.locator('.auth-slogans').count(), 0);
+    assert.equal(await host.locator('.register-benefits').count(), 0);
+    assert.equal(await host.locator('.auth-slogan').count(), 4);
+    assert.equal((await host.locator('.auth-slogans').innerText()).includes('JWT'), false);
+    assert.equal(/JWT|แฮช|เซสชัน|API|เซิร์ฟเวอร์|ฐานข้อมูล/.test(await host.locator('body').innerText()), false);
     await submitRegistration(host, {
       username: 'host.run',
       password: 'HostPass123',
@@ -856,7 +925,7 @@ async function run() {
     await privateHost.locator('label.visibility-option', { hasText: 'ส่วนตัว' }).click();
     assert.equal(await privateHost.locator('#run-join-code').count(), 0);
     await privateHost.locator('.create-code-auto').waitFor({ state: 'visible' });
-    assert.match(await privateHost.locator('.create-code-auto').innerText(), /สุ่มรหัสเข้าร่วมให้อัตโนมัติ/);
+    assert.match(await privateHost.locator('.create-code-auto').innerText(), /มีรหัสสำหรับชวนเพื่อน/);
     await privateHost.evaluate(() => window.scrollTo(0, 0));
     await privateHost.waitForTimeout(250);
     await privateHost.screenshot({ path: path.join(artifactsDir, '07-create-private.png'), fullPage: true });

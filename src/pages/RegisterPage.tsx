@@ -104,7 +104,7 @@ export function RegisterPage() {
       <AuthShell mode="register">
         <div className="register-loading" role="status">
           <LoaderCircle className="spin" size={24} aria-hidden="true" />
-          <span>{loading ? 'กำลังตรวจสอบเซสชัน…' : 'กำลังพาไปหน้าถัดไป…'}</span>
+          <span>{loading ? 'กำลังตรวจสอบบัญชี…' : 'กำลังพาไปหน้าถัดไป…'}</span>
         </div>
       </AuthShell>
     );
@@ -203,7 +203,7 @@ export function RegisterPage() {
             </p>
           ) : (
             <p className="field-hint" id="register-password-hint">
-              8–128 ตัวอักษร · ระบบเก็บเป็นรหัสแฮช ไม่เก็บรหัสผ่านจริง
+              8–128 ตัวอักษร · ตั้งให้จำง่ายและเก็บไว้เป็นความลับของคุณ
             </p>
           )}
         </div>
