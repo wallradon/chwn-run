@@ -632,19 +632,19 @@ async function run() {
     await waitForPath(host, '/login', '/create');
     await host.locator('#login-username').waitFor({ state: 'visible' });
     assert.equal(await host.locator('.register-form h2').innerText(), 'เข้าสู่ระบบ');
-    assert.deepEqual(await host.locator('.register-benefits strong').allInnerTexts(), [
-      'บัญชีของคุณเอง',
-      'สถิติการวิ่งครบในที่เดียว',
-      'ยืนยันตัวตนด้วย JWT',
-      'กิจกรรมส่วนตัวมีรหัสสุ่มให้',
+    assert.equal(await host.locator('.register-benefits').count(), 0);
+    assert.deepEqual(await host.locator('.auth-slogan p').allInnerTexts(), [
+      'ไม่ต้องเร็ว แค่ไม่ทิ้งกันก็พอ',
+      'วิ่งคนเดียวก็ได้ แต่วิ่งด้วยกันสนุกกว่า',
+      'ชวนเพื่อนออกวิ่ง วันธรรมดาก็มีความหมาย',
+      'ไม่ต้องเก่ง ไม่ต้องพร้อม แค่ชวนกันออกไปวิ่ง',
     ]);
-    assert.match(
-      await host.locator('.register-benefits').innerText(),
-      /username ใช้เป็นชื่อผู้ชวนและชื่อผู้เข้าร่วมกิจกรรม/,
-    );
+    assert.equal((await host.locator('.auth-slogans').innerText()).includes('JWT'), false);
     await host.screenshot({ path: path.join(artifactsDir, '12b-login-desktop.png') });
     await host.locator('.auth-switch').getByRole('link', { name: 'สมัครสมาชิก' }).click();
     await waitForPath(host, '/register', '/create');
+    assert.equal(await host.locator('.register-benefits li').count(), 4);
+    assert.equal(await host.locator('.auth-slogans').count(), 0);
     await submitRegistration(host, {
       username: 'host.run',
       password: 'HostPass123',

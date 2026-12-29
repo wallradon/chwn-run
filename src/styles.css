@@ -2896,6 +2896,66 @@ svg {
   line-height: 1.7;
 }
 
+.auth-slogans {
+  display: flex;
+  max-width: 540px;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 30px;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-slogan {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 17px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.auth-slogan--dark {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 4px 4px 0 var(--line-strong);
+}
+
+.auth-slogan__index {
+  display: grid;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-num);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.auth-slogan--dark .auth-slogan__index {
+  background: #fff;
+  color: var(--ink);
+}
+
+.auth-slogan p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.55;
+}
+
+.auth-slogan--dark p {
+  color: #fff;
+}
+
 .register-card {
   margin-top: 8px;
   padding: 30px 28px 26px;
@@ -4307,6 +4367,10 @@ svg {
     margin-top: 20px;
   }
 
+  .auth-slogans {
+    margin-top: 20px;
+  }
+
   .register-card {
     margin-top: 0;
   }
@@ -4351,6 +4415,22 @@ svg {
   .register-benefits li {
     padding: 13px 13px;
     border-radius: 18px;
+  }
+
+  .auth-slogan {
+    padding: 13px 14px;
+    border-radius: 18px;
+  }
+
+  .auth-slogan__index {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    font-size: 10px;
+  }
+
+  .auth-slogan p {
+    font-size: 14px;
   }
 
   .register-card {
@@ -4413,6 +4493,19 @@ svg {
 
   .register-benefits {
     gap: 9px;
+  }
+
+  .auth-slogans {
+    gap: 9px;
+  }
+
+  .auth-slogan p {
+    font-size: 13px;
+  }
+
+  .auth-slogan__index {
+    width: 31px;
+    height: 31px;
   }
 
   .register-benefits__icon {
