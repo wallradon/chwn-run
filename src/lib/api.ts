@@ -28,9 +28,10 @@ export class ApiError extends Error {
 }
 
 interface ErrorPayload {
-  error?: string;
-  fields?: FieldErrors;
-  code?: string;
+  error?: unknown;
+  message?: unknown;
+  fields?: unknown;
+  code?: unknown;
 }
 
 export function getStoredToken(): string {
@@ -48,6 +49,29 @@ function storeToken(token: string) {
     // Storage can be unavailable in hardened/private browsing; the current tab
     // still keeps the user object in React state until reload.
   }
+}
+
+/** APIs/edge proxies may send an object like `{error:{message:...}}`. */
+function errorText(value: unknown): string {
+  if (typeof value === 'string') return value.trim();
+  if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+    for (const key of ['message', 'error', 'detail', 'code']) {
+      const nested = errorText(record[key]);
+      if (nested) return nested;
+    }
+  }
+  return '';
+}
+
+function fallbackErrorMessage(status: number): string {
+  if (status === 404) {
+    return 'ไม่พบ API หลังบ้าน (404) — กรุณาตรวจสอบว่าได้ deploy เซิร์ฟเวอร์ API แล้วหรือยัง';
+  }
+  if (status >= 500) {
+    return `เซิร์ฟเวอร์หลังบ้านขัดข้อง (${status}) กรุณาลองใหม่อีกครั้ง`;
+  }
+  return 'ทำรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
 }
 
 export function clearStoredToken() {
@@ -87,11 +111,15 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   if (!response.ok) {
     const data = (payload ?? {}) as ErrorPayload;
+    const fields =
+      data.fields && typeof data.fields === 'object' && !Array.isArray(data.fields)
+        ? (data.fields as FieldErrors)
+        : {};
     throw new ApiError(
-      data.error || 'ทำรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
+      errorText(data.error) || errorText(data.message) || fallbackErrorMessage(response.status),
       response.status,
-      data.fields || {},
-      data.code,
+      fields,
+      typeof data.code === 'string' ? data.code : undefined,
     );
   }
 

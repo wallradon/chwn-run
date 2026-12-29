@@ -56,6 +56,31 @@ npm run dev
 
 คำสั่งนี้จะเปิด API ที่ `http://127.0.0.1:8787` และหน้าเว็บ Vite ที่ `http://127.0.0.1:5173` (มี proxy `/api` ให้แล้ว) และโหลดค่าใน `.env` ให้อัตโนมัติ
 
+### Deploy บน Vercel
+
+โปรเจกต์มี `vercel.json` และ [api/index.mjs](api/index.mjs) สำหรับรันทั้งหน้าเว็บ Vite (static) และ Express API ภายใน Vercel project เดียวกัน — API จะเข้าทาง `/api/*` และยังใช้ Supabase เป็นฐานข้อมูลเหมือนเซิร์ฟเวอร์ปกติ
+
+1. Import repository นี้ใน Vercel (Framework Preset: Vite — ค่า build/output อยู่ใน `vercel.json` แล้ว)
+2. ไปที่ **Settings → Environment Variables** แล้วใส่ค่าเหล่านี้สำหรับ Production (และ Preview ถ้าต้องการ):
+
+```dotenv
+SUPABASE_URL=https://...
+SUPABASE_SECRET_KEY=...
+DATA_BACKEND=supabase
+JWT_SECRET=...
+JWT_EXPIRES_IN=7d
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=...
+```
+
+   ต้องเป็นค่าเดียวกับที่ใช้กับฐานข้อมูลจริง โดยเฉพาะ `ADMIN_PASSWORD` ต้องตรงกับบัญชี admin ที่มีอยู่ใน Supabase (ถ้าไม่ตั้ง `ADMIN_USERNAME`/`ADMIN_PASSWORD` ระบบจะข้ามการ bootstrap admin แต่บัญชีที่มีอยู่แล้วยัง login ได้) — ไม่ต้องตั้ง `HOST`/`PORT` บน Vercel
+3. ตรวจว่า schema ล่าสุดถูกใช้แล้วด้วย `npm run db:push`
+4. Deploy หรือ push ขึ้น `main` แล้วตรวจ `https://<your-project>.vercel.app/api/health` ต้องได้ `{"ok":true,...}` และหน้าแรกต้องโหลดกิจกรรมได้
+
+> Vercel Functions เป็น serverless: สถานะ cache/Rate limit ในหน่วยความจำอาจมีหลายอินสแตนซ์และหายเมื่อ cold start — ข้อมูลถาวรอยู่ที่ Supabase อยู่แล้ว เหมาะกับคอมมูนิตี้อีกเล็ก ๆ; ถ้ามีผู้เขียนพร้อมกันมากควรย้าย API ไปเป็นเซิร์ฟเวอร์ Node long-running เช่น Render/Railway/VPS
+>
+> ถ้า API ยังไม่ถูก deploy หรือ path หลังบ้านถูก rewrite ผิด หน้าเว็บจะแสดงข้อความแจ้งแทน `[object Object]` และค่า secret ทั้งหมดต้องอยู่ใน Environment Variables เท่านั้น ไม่มี `.env` ใน Git
+
 ## บัญชีผู้ใช้และ JWT
 
 - หน้าสมัครสมาชิก: `/register` — ต้องกรอก **username**, **รหัสผ่าน**, และ **ยืนยันรหัสผ่าน**; ช่อง **วันเดือนปีเกิด** ไม่บังคับ
@@ -338,6 +363,8 @@ server/
   supabase-store.test.mjs  ชุดทดสอบ adapter (fake client)
   admin.test.mjs    ชุดทดสอบ admin bootstrap, สิทธิ์, CRUD, guard และ cascade
   index.mjs         เลือก backend จาก .env, ตรวจ JWT_SECRET และเริ่มเซิร์ฟเวอร์
+api/
+  index.mjs         Vercel serverless entry ครอบ Express API ทั้งหมด
 supabase/
   schema.sql        ตาราง users, running_stats, runs, run_participants + RLS
 scripts/
@@ -345,6 +372,7 @@ scripts/
   check-supabase.mjs ตรวจการเชื่อมต่อ Supabase
   apply-schema.mjs  สร้างตารางผ่าน Postgres pooler
   migrate-state-to-tables.mjs ย้ายข้อมูลจาก run_club_state เดิมไปตารางแยก
+vercel.json         ตั้ง build/static + rewrites /api/* ไป api/index.mjs และ SPA fallback
 data/
   db.json           ข้อมูล local fallback (ไม่ track)
 docs/               ภาพหน้าจอ README
