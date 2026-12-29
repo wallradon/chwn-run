@@ -254,6 +254,13 @@ async function run() {
     await home.locator('.event-card').first().waitFor();
     await home.waitForTimeout(1200);
     assert.equal((await home.locator('h1').innerText()).replace(/\s+/g, ' ').trim(), 'วิ่งด้วยกัน มั้ย');
+    const brandLogo = home.locator('.brand__mark img');
+    assert.equal(await brandLogo.count(), 1);
+    assert.equal(await brandLogo.getAttribute('src'), '/logo-runner.png');
+    await home.waitForFunction(() => {
+      const img = document.querySelector('.brand__mark img');
+      return img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0;
+    });
     assert.equal(await home.title(), 'ชวนวิ่ง | หาคนวิ่ง หาที่วิ่ง กิจกรรมวิ่งทั่วประเทศ');
     assert.equal(await home.locator('meta[property="og:title"]').getAttribute('content'), 'ชวนวิ่ง');
     assert.match(
@@ -625,6 +632,16 @@ async function run() {
     await waitForPath(host, '/login', '/create');
     await host.locator('#login-username').waitFor({ state: 'visible' });
     assert.equal(await host.locator('.register-form h2').innerText(), 'เข้าสู่ระบบ');
+    assert.deepEqual(await host.locator('.register-benefits strong').allInnerTexts(), [
+      'บัญชีของคุณเอง',
+      'สถิติการวิ่งครบในที่เดียว',
+      'ยืนยันตัวตนด้วย JWT',
+      'กิจกรรมส่วนตัวมีรหัสสุ่มให้',
+    ]);
+    assert.match(
+      await host.locator('.register-benefits').innerText(),
+      /username ใช้เป็นชื่อผู้ชวนและชื่อผู้เข้าร่วมกิจกรรม/,
+    );
     await host.screenshot({ path: path.join(artifactsDir, '12b-login-desktop.png') });
     await host.locator('.auth-switch').getByRole('link', { name: 'สมัครสมาชิก' }).click();
     await waitForPath(host, '/register', '/create');

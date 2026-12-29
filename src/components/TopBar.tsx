@@ -12,13 +12,7 @@ interface TopBarProps {
 export function BrandMark({ size = 38 }: { size?: number }) {
   return (
     <span className="brand__mark" style={{ width: size, height: size }} aria-hidden="true">
-      <svg viewBox="0 0 32 32" width={size - 10} height={size - 10}>
-        <g fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round">
-          <path d="M7 23 13.5 9" />
-          <path d="M15 23 21.5 9" />
-          <path d="M23 23 26.5 15.5" />
-        </g>
-      </svg>
+      <img src="/logo-runner.png" alt="" draggable={false} />
     </span>
   );
 }
